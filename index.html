@@ -111,6 +111,12 @@ table{border-collapse:collapse;width:100%;font-size:21px}
 th{text-align:left;color:var(--soft);font-weight:600;padding:12px 16px;border-bottom:1px solid var(--line)}
 td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
 .tag{font:700 17px var(--mono);color:var(--y)}
+.eq{font:22px/1.6 var(--mono);background:rgba(255,216,74,.08);border:1px solid rgba(255,216,74,.35);border-radius:14px;padding:24px 28px;color:var(--ink)}
+.eq b{color:var(--y)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start;flex:1}
+.two p.body{font-size:23px;color:var(--soft)}
+.two p.body b{color:var(--ink)}
+.stack{display:flex;flex-direction:column;gap:18px}
 
 /* chrome */
 #bar{position:fixed;left:0;top:0;height:3px;background:var(--y);transition:width .4s;z-index:9}
@@ -147,8 +153,8 @@ td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
 <h1 style="max-width:1000px">Catching the second that matters</h1>
 <p class="lead" style="max-width:760px">Spotting cheating in one-second exam clips, with person-centric video transformers and a timing insight hidden in the training data.</p>
 <div class="fill"></div>
-<p class="mono sm soft">Public LB F1-macro <span class="slab" style="font-weight:800">0.9037</span></p>
-<aside>Good morning. We are Team 3 Calon Wapres. Behind me is a training video, playing in real time. Watch the student. Our task was to decide, from a single second of video like this, whether a student is cheating. In the next fifteen minutes we will show how one observation about timing moved our score from 0.55 to 0.90, and why every step of our pipeline is within the rules.</aside>
+<p class="mono sm soft">Final leaderboard F1-macro <span class="slab" style="font-weight:800">0.89177</span></p>
+<aside>Good morning. We are Team 3 Calon Wapres. Behind me is a training video, playing in real time. Watch the student. Our task was to decide, from a single second of video like this, whether a student is cheating. In the next fifteen minutes we will show how one observation about timing took us from 0.55 to a final score of 0.892, and why every step of our pipeline is within the rules.</aside>
 </section>
 
 <section class="slide act" data-t="Act I: The problem">
@@ -273,6 +279,24 @@ td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
 <aside>The rule: a window ending before 6.5 seconds is writing, normal. A window starting after 7.5 seconds gets the video's own behavior. The ambiguous second in between is skipped. We never change the committee's labels; we only decide which part of each video a label describes. The same VideoMAE went from about 0.67 to 0.83, with no other change.</aside>
 </section>
 
+<section class="slide" data-t="Why relabeling works">
+<p class="kick">Theory · label noise</p>
+<h2>Noisy labels teach the model to flip a coin on writing.</h2>
+<div class="two">
+<div class="stack">
+<p class="body">Every training video opens with ~7 s of writing, but half the videos carry a cheat label. So the same-looking input, a student writing, arrives with label 1 in one video and label 0 in the next.</p>
+<p class="body">A classifier trained with cross-entropy learns the <b>conditional mean of its labels</b>. For writing, that mean is the share of writing seconds that carry a cheat label: about <b>0.43</b>. That sits right on the decision boundary, so writing became a coin flip. That is exactly the 0.44 accuracy we saw.</p>
+<p class="body">The timing rule removes this <b>class-conditional noise</b> at the source: writing seconds now always carry label 0, and the model can spend its capacity on the behaviors.</p>
+</div>
+<div class="stack">
+<div class="eq s">p*(cheat | x) = E[ y | x ]<br><br>writing seconds labeled cheat<br>= 208 × 7 s / (364 × 7 s + 52 × 16 s)<br>≈ <b>0.43</b></div>
+<div class="eq s">after relabeling: E[ y | writing ] = <b>0</b></div>
+<p class="sm soft s">Back-of-envelope: 208 cheat videos with a 7 s writing prelude, over the preludes of all 364 non-writing videos plus the 52 full writing videos. Real durations give 0.43 as well.</p>
+</div>
+</div>
+<aside>Why did relabeling help so much? A classifier trained with cross-entropy converges toward the conditional mean of its labels given the input. Writing looks the same in every video, but it shows up in cheating videos with label one and in normal videos with label zero. Counting seconds, about 43 percent of writing seconds carried a cheat label. So the best the model could do on writing was output about 0.43, right on the decision boundary. That is exactly the near-chance accuracy on writing we saw in the baseline. The timing rule removes this class-conditional label noise at its source, so writing is consistently zero and the model's capacity goes to the actual behaviors.</aside>
+</section>
+
 <section class="slide act" data-t="Act III: The system">
 <div class="cam" data-v="around" data-play="14-31" data-hud="1"></div><div class="shade full"></div>
 <p class="num">ACT III</p>
@@ -310,6 +334,92 @@ td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
 <aside>Each clip goes through YOLO11-pose to find the student. Six fine-tuned video transformers score the crop: three V-JEPA 2 large models, our strongest, and three VideoMAE models for diversity. A LightGBM on pose motion adds a cheap, very different signal. The blend favors V-JEPA 2, and we call it cheating at 0.45. All pretrained weights are public and allowed; every classifier was trained only on train.</aside>
 </section>
 
+<section class="slide" data-t="Why video transformers">
+<p class="kick">Theory · why motion models</p>
+<h2>Cheating is a movement, not a picture.</h2>
+<div class="two">
+<div class="stack">
+<p class="body">A single frame of “peeking” and of “looking around” can be identical. What differs is the <b>trajectory</b>: how often the head turns, how far, and whether it returns. So the model must see <b>time</b>.</p>
+<p class="body">Video transformers split a clip into <b>spatiotemporal tubes</b> (patches that span 2 frames) and let attention compare every tube with every other one, across space and time.</p>
+<p class="body">VideoMAE is pretrained by hiding <b>about 90%</b> of those tubes and rebuilding them. With so little visible, copying from a neighbouring frame is impossible, so the network must learn how things move.</p>
+</div>
+<div class="stack">
+<div class="eq s">clip: 16 frames × 224²<br>→ tubes of 2 × 16 × 16 px<br>→ 8 × 14 × 14 = <b>1,568 tokens</b><br><br>attention(tube<sub>i</sub>, tube<sub>j</sub>)<br>over space <b>and</b> time</div>
+<div class="eq s">frame model:  f(x<sub>t</sub>)  → appearance<br>video model:  f(x<sub>t..t+1s</sub>) → motion</div>
+</div>
+</div>
+<aside>Why video transformers instead of frame features? Because cheating is a movement, not a picture. A single frame of repeated peeking can look identical to a frame of looking around; what separates them is the trajectory of the head over time. Video transformers cut the clip into spatiotemporal tubes, patches spanning two frames, and attention compares all of them across space and time. VideoMAE is pretrained by masking about ninety percent of those tubes and reconstructing them. With so little visible, it cannot just copy a neighbouring frame, so it is forced to model motion. That is the inductive bias we wanted.</aside>
+</section>
+
+<section class="slide" data-t="Why V-JEPA 2">
+<p class="kick">Theory · why V-JEPA 2 on Something-Something v2</p>
+<h2>Predict meaning, not pixels; learn from motion-heavy actions.</h2>
+<div class="two">
+<div class="stack">
+<p class="body"><b>Latent prediction.</b> VideoMAE rebuilds hidden pixels, so part of its capacity goes into texture, lighting and clothing. V-JEPA 2 predicts the hidden regions in <b>feature space</b> instead, so it can ignore detail that does not matter and keep what does: pose and movement.</p>
+<p class="body"><b>The right prior task.</b> Kinetics actions can often be guessed from the scene alone (a pool means swimming). Something-Something v2 cannot: its 174 classes differ only by motion, like “pushing something left” vs “right”. A model trained on it already pays attention to direction and timing.</p>
+<p class="body">Result on our data: V-JEPA 2 alone scored <b>0.859</b> CV, against <b>0.828</b> for VideoMAE.</p>
+</div>
+<div class="stack">
+<div class="eq s">VideoMAE:  min ‖ x̂<sub>masked</sub> − x<sub>masked</sub> ‖  (pixels)<br><br>V-JEPA 2:  min ‖ ŝ<sub>masked</sub> − s̄<sub>masked</sub> ‖  (features)</div>
+<div class="eq s">Kinetics-400 → scene bias<br>SSv2        → <b>motion bias</b>  ✓ our task</div>
+</div>
+</div>
+<aside>Why V-JEPA 2, and why its Something-Something checkpoint? Two reasons. First, VideoMAE reconstructs pixels, so some of its capacity is spent on texture, lighting and clothing. V-JEPA 2 predicts the masked regions in feature space, so it can discard detail that does not matter and keep pose and motion. Second, the pretraining task matters. Kinetics actions can often be recognized from the scene alone. Something-Something v2 cannot: its classes differ only by motion and direction. A backbone tuned on it already attends to the kind of subtle, directional movement that separates peeking from looking around. On our data that showed up as 0.859 versus 0.828 in cross-validation.</aside>
+</section>
+
+<section class="slide" data-t="Why crops and pose">
+<p class="kick">Theory · signal to noise</p>
+<h2>Crop away the classroom; add a skeleton that ignores appearance.</h2>
+<div class="two">
+<div class="stack">
+<p class="body"><b>Person crop.</b> Every class shares the same room, desks and chairs, so the background is pure noise. Cropping to the YOLO person box before resizing to 224 px puts several times more pixels on the head and hands, exactly where the signal is.</p>
+<p class="body"><b>Upper-body crop.</b> A second view that zooms further on head and shoulders, for glances and peeks.</p>
+<p class="body"><b>Pose LightGBM.</b> 17 keypoints describe geometry only: no clothing, lighting or face. Its mistakes look different from the video models’ mistakes, which is what makes it useful in a blend (+0.013 CV on top of VideoMAE).</p>
+</div>
+<div class="stack">
+<div class="eq s">whole frame 640×360 → 224<br>  student ≈ small part of the image<br><br>person box → 224<br>  student fills the input  ✓</div>
+<div class="eq s">pose features: how the 17 keypoints move during the second, invariant to how the student <b>looks</b></div>
+</div>
+</div>
+<aside>Why crop to the person, and why keep a pose model? Every class is filmed in the same room, so the background carries no information; it is pure noise for the classifier. Cropping to the person box before resizing to 224 pixels gives the network several times more pixels on the head and hands. The upper-body crop goes further for glances. The pose model sees only 17 keypoints: geometry with no clothing, lighting or face. Its errors are different from the video models' errors, and that difference is what makes it valuable in the blend. Adding it lifted VideoMAE from 0.828 to 0.841.</aside>
+</section>
+
+<section class="slide" data-t="Why 8 classes">
+<p class="kick">Theory · output design</p>
+<h2>Learn eight behaviors, then add up the four that are cheating.</h2>
+<div class="two">
+<div class="stack">
+<p class="body">A single “cheat” class lumps four very different movements together (looking down, glancing sideways, reading notes, using a watch). That class has <b>several separate modes</b>, which is hard for one output to learn.</p>
+<p class="body">Training on the 8 named behaviors (allowed, FAQ #34) gives each movement its own target. Near-twins like <b>using</b> vs <b>checking</b> a watch are pushed apart directly, instead of only through a binary label.</p>
+<p class="body">The softmax over 8 classes still gives a proper probability, so cheat is just the sum.</p>
+</div>
+<div class="stack">
+<div class="eq s">P(cheat | x) = Σ<sub>k ∈ C</sub> softmax(z)<sub>k</sub><br><br>C = { under desk, hidden notes,<br>      repeated peeking, using watch }</div>
+<div class="eq s">writing seconds → class “Writing answers”<br>by the timing rule, never a cheat class</div>
+</div>
+</div>
+<aside>Why predict eight behaviors instead of a single cheat flag? Cheating here is four different movements. A single cheat output would have to cover several separate modes in feature space, which is harder to learn. Training on the eight named behaviors, which the FAQ allows, gives each movement its own target and directly separates the near-twin pairs, like using versus checking a smartwatch. Because the softmax gives a proper distribution, the probability of cheating is simply the sum over the four cheating classes.</aside>
+</section>
+
+<section class="slide" data-t="Why an ensemble">
+<p class="kick">Theory · ensembling and test-time averaging</p>
+<h2>Average models that make different mistakes.</h2>
+<div class="two">
+<div class="stack">
+<p class="body">Averaging M models with error variance σ² and correlation ρ shrinks the variance as shown on the right. Only the uncorrelated part falls, so <b>diversity</b> matters more than count: different backbones (V-JEPA 2, VideoMAE), different crops, different seeds, and a different input type (pose).</p>
+<p class="body">Weights follow evidence: V-JEPA 2 was strongest in CV, so it gets 0.65 of the video share. Pose keeps 0.3 because it is the least correlated.</p>
+<p class="body">The even/odd frame views are the same idea at test time: two phase-shifted 15 fps samples of one second, averaged, so no single frame decides.</p>
+</div>
+<div class="stack">
+<div class="eq s">Var( mean of M ) = ρσ² + (1 − ρ) σ² / M</div>
+<div class="eq s">p = 0.7 × (0.65 · V-JEPA 2 + 0.35 · VideoMAE)<br>  + 0.3 × pose</div>
+<div class="eq s">p<sub>clip</sub> = ½ [ f(frames 0,2,…,28) + f(frames 1,3,…,29) ]</div>
+</div>
+</div>
+<aside>Why an ensemble, and why these weights? If you average M models whose errors have variance sigma squared and correlation rho, the variance of the average is rho sigma squared plus one minus rho times sigma squared over M. Only the uncorrelated part shrinks, so diversity matters more than the number of models. That is why we mixed two backbones, two crops, multiple seeds and a pose model with a completely different input. V-JEPA 2 was strongest in cross-validation, so it gets the larger share of the video weight, and pose keeps 30 percent because its errors are the least correlated. The even and odd frame views apply the same principle at test time: two phase-shifted samples of the same second, averaged, so no single frame decides.</aside>
+</section>
+
 <section class="slide" data-t="All 30 frames">
 <p class="kick">Inference detail</p>
 <h2>Every frame counts, at the frame rate training saw.</h2>
@@ -318,7 +428,7 @@ td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
 <div class="fr" id="frames"></div>
 <div class="row" style="gap:12px"><button class="btn" data-fv="e">Even view</button><button class="btn" data-fv="o">Odd view</button><button class="btn on" data-fv="b">Both, averaged</button></div>
 <div class="fill"></div>
-<p class="s soft">Even frames alone scored <b class="y">0.905</b> but skip half the clip (FAQ #66, #70). We submitted the compliant <b class="y">0.9037</b>.</p>
+<p class="s soft">Even frames alone scored <b class="y">0.905</b> but skip half the clip (FAQ #66, #70). We submitted the compliant version: <b class="y">0.9037</b> public, <b class="y">0.89177</b> final.</p>
 <aside>Our models were trained at 15 frames per second, but test clips have 30. Taking every second frame scored 0.905, but the FAQ requires all 30. So each model scores even and odd frames as two 15-fps views of the same second, averaged within the clip. Every frame used, frame rates match training, nothing shared between clips.</aside>
 </section>
 
@@ -347,12 +457,13 @@ td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
 
 <section class="slide" data-t="Result">
 <div class="cam" data-v="peek" data-play="15-31" data-hud="1"></div><div class="shade full" style="background:rgba(7,9,11,.85)"></div>
-<p class="kick">Public leaderboard · F1-macro · fully rule-compliant</p>
+<p class="kick">Final leaderboard · F1-macro · fully rule-compliant</p>
 <div class="fill"></div>
-<p style="font-size:240px;font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--y);font-variant-numeric:tabular-nums" data-count="0.9037" data-dec="4" data-from="0.55">0.9037</p>
+<p style="font-size:240px;font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--y);font-variant-numeric:tabular-nums" data-count="0.89177" data-dec="5" data-from="0.55">0.89177</p>
+<p class="soft" style="margin-top:16px">Public leaderboard 0.9037 · train cross-validation 0.864. The final sits between the two.</p>
 <div class="fill"></div>
 <div class="cols" style="--n:4;border-top:1px solid var(--line);padding-top:24px" id="ladder"></div>
-<aside>The result: 0.9037 F1-macro on the public leaderboard, counting up from where we started at 0.55. The compliant milestones: relabeled VideoMAE and pose at 0.883, one V-JEPA 2 at 0.9007, and the final three-model V-JEPA 2 blend with full 30-frame inference at 0.9037.</aside>
+<aside>The result: a final score of 0.89177 F1-macro, counting up from where we started at 0.55. On the public leaderboard the same submission scored 0.9037, and our own cross-validation said 0.864. The final lands between them, which tells us the model generalizes and that we did not overfit the public split. The ladder shows how we got there on the public board: relabeled VideoMAE and pose at 0.883, one V-JEPA 2 at 0.9007, and the full blend with 30-frame inference at 0.9037.</aside>
 </section>
 
 <section class="slide" data-t="Dropped">
@@ -372,7 +483,7 @@ td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
 <div class="cols">
 <div class="box s"><b>Watch the data before tuning the model</b><p>Thirty-two thumbnails of one video were worth more than every backbone swap. The worst class pointed straight at the label problem.</p></div>
 <div class="box s"><b>Validate the way the test is built</b><p>Folds by student, window-level labels and one fixed threshold kept CV and leaderboard moving together.</p></div>
-<div class="box s"><b>Treat the rules as a design constraint</b><p>We traded 0.905 for 0.9037 and dropped our own annotations. A result you can defend beats one you must explain away.</p></div>
+<div class="box s"><b>Treat the rules as a design constraint</b><p>We gave up an even-frames shortcut and dropped our own annotations. A result you can defend beats one you must explain away.</p></div>
 </div>
 <div class="fill"></div>
 <p class="sm soft">Next: models that localize when a behavior starts, and lighter backbones for real-time proctoring.</p>
@@ -386,7 +497,7 @@ td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
 <h1>Thank you.</h1>
 <p class="lead" style="max-width:760px">Questions welcome. Notebooks and the timing analysis are ready to open.</p>
 <div class="fill"></div>
-<p class="mono sm soft">11 notebooks · 7 models · 1 timing rule · 0.55 → <span class="slab">0.9037</span></p>
+<p class="mono sm soft">11 notebooks · 7 models · 1 timing rule · 0.55 → <span class="slab">0.89177</span></p>
 <aside>Thank you. In one line: the training labels described the wrong seconds, we fixed that with a rule derived only from train data, and built a rule-compliant ensemble of person-centric video models on top. Happy to take questions. Press B for backup slides.</aside>
 </section>
 
@@ -486,7 +597,7 @@ const drawTh=now=>{const i=+$('#th').value;$('#thf1').textContent=ths[i][1].toFi
  $('#thbars').innerHTML=bars(ths.map(([t,f])=>['Threshold '+t.toFixed(2),f,f.toFixed(3)]),1,(n,k)=>k==i);grow($('#thbars'),now)};
 $('#th').addEventListener('input',()=>drawTh(true));drawTh(true);
 
-const lad=[['0.55','Whole-frame baseline'],['0.883','Relabeled VideoMAE + pose'],['0.9007','+ one V-JEPA 2'],['0.9037','+ three V-JEPA 2, all 30 frames']];
+const lad=[['0.55','Whole-frame baseline (public)'],['0.883','Relabeled VideoMAE + pose (public)'],['0.9007','+ one V-JEPA 2 (public)'],['0.9037','Final blend, all 30 frames (public)']];
 $('#ladder').innerHTML=lad.map(([v,t])=>`<div class="s"><p style="font-size:44px;font-weight:800">${v}</p><p class="sm soft">${t}</p></div>`).join('');
 const dr=[['Chaining neighbouring test clips','LB 0.705','Shares information across clips, banned by FAQ #28'],['Team-made per-second annotations','LB 0.84','Made with model suggestions on screen, not allowed by FAQ #45'],['Annotated behavior start times','LB 0.79','Same annotation issue, and weaker than the timing rule'],['Even-frames-only inference','LB 0.905','Skips half the frames, FAQ #66 and #70'],['Stacking, logit averaging','no gain','Plain probability averaging was as good and steadier'],['Head-yaw features, flips, 6 epochs, 320 px','no gain','Did not beat the baseline recipe in CV']];
 $('#dropped').innerHTML=dr.map(r=>`<tr class="s">${r.map((c,i)=>`<td${i?' class="soft"':''}>${c}</td>`).join('')}</tr>`).join('');
