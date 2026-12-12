@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Data Slayer 4.0 final presentation</title>
-<meta name="claude:search" content="A cinematic, keyboard-driven web presentation about detecting cheating in one-second exam video clips, styled like a dark security-camera feed with a REC overlay and the exam video playing as a flipbook. The presenter steps through four acts; the audience can vote in a cheat-or-normal quiz, play and scrub a training video's timeline, flip behavior cards and move a threshold slider. Includes an overview grid, speaker notes and backup Q&A slides.">
+<title>Presentasi final Data Slayer 4.0</title>
+<meta name="claude:search" content="An Indonesian-language, cinematic, keyboard-driven web presentation about detecting cheating in one-second exam video clips, styled like a dark security-camera feed with a REC overlay and the exam video playing as a flipbook. The presenter steps through four acts; the audience can vote in a cheat-or-normal quiz, play and scrub a training video's timeline, flip behavior cards and move a threshold slider. Includes an overview grid, speaker notes and backup Q&A slides.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap">
 <style>
@@ -146,462 +146,458 @@ td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
 <div id="bar"></div>
 <div id="view"><div id="stage">
 
-<section class="slide" data-t="Cover">
+<section class="slide" data-t="Pembuka">
 <div class="cam" data-v="peek" data-play="0-31" data-hud="1"></div><div class="shade"></div>
-<p class="kick">Data Slayer 4.0 · Grand final · Team 3 Calon Wapres</p>
+<p class="kick">Data Slayer 4.0 · Grand final · Tim 3 Calon Wapres</p>
 <div class="fill"></div>
-<h1 style="max-width:1000px">Catching the second that matters</h1>
-<p class="lead" style="max-width:760px">Spotting cheating in one-second exam clips, with person-centric video transformers and a timing insight hidden in the training data.</p>
+<h1 style="max-width:1000px">Menangkap detik yang menentukan</h1>
+<p class="lead" style="max-width:780px">Mendeteksi kecurangan ujian dari klip satu detik, dengan video transformer yang fokus pada peserta dan satu temuan soal waktu yang tersembunyi di data latih.</p>
 <div class="fill"></div>
-<p class="mono sm soft">Final leaderboard F1-macro <span class="slab" style="font-weight:800">0.89177</span></p>
-<aside>Good morning. We are Team 3 Calon Wapres. Behind me is a training video, playing in real time. Watch the student. Our task was to decide, from a single second of video like this, whether a student is cheating. In the next fifteen minutes we will show how one observation about timing took us from 0.55 to a final score of 0.892, and why every step of our pipeline is within the rules.</aside>
+<p class="mono sm soft">Skor akhir F1-macro <span class="slab" style="font-weight:800">0.89177</span></p>
+<aside>[0:00–0:30] Selamat pagi. Kami Tim 3 Calon Wapres. Di belakang kami ada satu video latih yang diputar secara real time; perhatikan pesertanya. Tugas kami: dari satu detik video seperti ini, putuskan apakah peserta sedang curang. Dalam sepuluh menit ke depan kami tunjukkan bagaimana satu temuan soal waktu membawa kami dari 0.55 ke skor akhir 0.892, dan mengapa setiap langkahnya sesuai aturan.</aside>
 </section>
 
-<section class="slide act" data-t="Act I: The problem">
+<section class="slide act" data-t="Babak I: Masalah">
 <div class="cam" data-v="around" data-play="0-31" data-hud="1"></div><div class="shade full"></div>
-<p class="num">ACT I</p>
-<h1>A single second is all we get.</h1>
-<aside>Act one: the problem.</aside>
+<p class="num">BABAK I</p>
+<h1>Kita hanya punya satu detik.</h1>
+<aside>[0:30–0:35] Babak pertama: masalahnya.</aside>
 </section>
 
-<section class="slide" data-t="Is this cheating?">
-<p class="kick">Live test for the room</p>
-<h2>Is this student cheating?</h2>
+<section class="slide" data-t="Curang atau tidak?">
+<p class="kick">Tes langsung untuk juri</p>
+<h2>Apakah peserta ini curang?</h2>
 <div class="row" style="gap:40px;align-items:center;flex:1">
 <div class="cam win" data-v="peek" data-play="0-7" data-hud="1" style="width:760px"></div>
 <div style="display:flex;flex-direction:column;gap:22px;flex:1">
-<p class="lead" style="font-size:26px">Four seconds of a training video, looping. Raise a hand, then vote.</p>
-<div class="row" style="gap:16px"><button class="btn" data-vote="n">Normal</button><button class="btn" data-vote="c">Cheating</button></div>
+<p class="lead" style="font-size:26px">Empat detik pertama dari satu video latih, diputar berulang. Silakan tebak.</p>
+<div class="row" style="gap:16px"><button class="btn" data-vote="n">Normal</button><button class="btn" data-vote="c">Curang</button></div>
 <div class="s" style="display:flex;flex-direction:column;gap:14px">
-<p class="read">Official label: <span class="slab">cheating</span></p>
-<p class="soft sm">The video is “Repeated peeking”. The peeking only starts at 7.5 s:</p>
+<p class="read">Label resmi: <span class="slab">curang</span></p>
+<p class="soft sm">Judul videonya “Repeated peeking”. Aksi mengintipnya baru mulai di detik 7,5:</p>
 <div class="cam win" data-v="peek" data-play="15-31" data-hud="1" style="width:440px"></div>
 </div>
 </div>
 </div>
-<aside>Let us start with a test. This loop is the first four seconds of a training video. Hands up: normal, or cheating? Most people say normal. Click. The official label is cheating, because the video is called Repeated Peeking. The peeking only starts about seven and a half seconds in, as the small clip shows. Remember this: it is the key to our whole solution.</aside>
+<aside>[0:35–1:20] Kita mulai dengan tes kecil. Ini empat detik pertama sebuah video latih. Menurut Bapak dan Ibu, normal atau curang? Kebanyakan orang menjawab normal. Klik. Label resminya curang, karena video ini berjudul Repeated Peeking. Aksi mengintipnya baru muncul sekitar detik 7,5, seperti di klip kecil ini. Ingat ini, karena inilah kunci seluruh solusi kami.</aside>
 </section>
 
-<section class="slide" data-t="The task">
-<p class="kick">The task</p>
-<h2>One second of video, one decision.</h2>
+<section class="slide" data-t="Tugas">
+<p class="kick">Tugasnya</p>
+<h2>Satu detik video, satu keputusan.</h2>
 <div class="fill"></div>
 <div class="cols" style="--n:4">
-<div class="box s"><span class="big y" data-count="30">30</span><b>frames per clip</b><p>One second, cut from anywhere in a longer exam video.</p></div>
-<div class="box s"><span class="big y">0 / 1</span><b>normal or cheat</b><p>The label follows what is visible in that second.</p></div>
-<div class="box s"><span class="big y" data-count="1515" data-sep="1">1,515</span><b>test clips</b><p>From students never seen in training, each judged alone.</p></div>
-<div class="box s"><span class="big y">F1</span><b>macro-averaged</b><p>A missed cheater and a false accusation cost the same.</p></div>
+<div class="box s"><span class="big y" data-count="30">30</span><b>frame per klip</b><p>Satu detik, dipotong dari bagian mana saja dari video ujian yang lebih panjang.</p></div>
+<div class="box s"><span class="big y">0 / 1</span><b>normal atau curang</b><p>Label mengikuti apa yang terlihat pada detik itu.</p></div>
+<div class="box s"><span class="big y" data-count="1515" data-sep="1">1.515</span><b>klip uji</b><p>Dari peserta yang tidak pernah muncul di data latih, dinilai satu per satu.</p></div>
+<div class="box s"><span class="big y">F1</span><b>macro</b><p>Melewatkan pencontek dan menuduh peserta jujur sama mahalnya.</p></div>
 </div>
 <div class="fill"></div>
-<p class="sm soft">House rules that shaped every choice: no test data in training, no pseudo-labels, nothing shared across test clips, no vision-language models.</p>
-<aside>Each test item is a one-second clip of thirty frames; we answer zero for normal or one for cheating. Scoring is F1-macro, so false accusations hurt as much as missed cheaters. Test clips come from different students, so the model must generalize across people. Every clip is predicted on its own, nothing from test enters training, and no vision-language models.</aside>
+<p class="sm soft">Aturan yang membentuk setiap keputusan: tanpa data uji saat latih, tanpa pseudo-label, tanpa informasi antar-klip uji, tanpa vision-language model.</p>
+<aside>[1:20–1:55] Setiap klip uji berisi 30 frame, satu detik. Jawabannya nol untuk normal, satu untuk curang. Metriknya F1-macro, jadi salah menuduh sama buruknya dengan melewatkan pencontek. Peserta di data uji berbeda dari data latih, jadi model harus berlaku umum. Setiap klip diprediksi sendiri-sendiri, tanpa data uji saat latih, dan tanpa VLM.</aside>
 </section>
 
-<section class="slide" data-t="Eight behaviors">
-<p class="kick">The data · 416 videos · 26 students · 2 cameras</p>
-<h2>Cheat or normal? Tap to check your guess.</h2>
+<section class="slide" data-t="Delapan perilaku">
+<p class="kick">Data · 416 video · 26 peserta · 2 kamera</p>
+<h2>Curang atau normal? Klik untuk mengecek tebakan.</h2>
 <div class="fill"></div>
 <div class="cols" style="--n:4" id="flips"></div>
-<p class="sm soft mono" id="flipcount">0 of 8 revealed</p>
+<p class="sm soft mono" id="flipcount">0 dari 8 terbuka</p>
 <div class="fill"></div>
-<aside>Training data: 26 students, front and side camera, eight behaviors, 52 videos each. Let us play. Looking around is normal, repeated peeking is cheating. Checking a smartwatch is normal, using it is cheating. The classes come in near-twin pairs, often a few degrees of head rotation apart. We trained on these eight behaviors as helper labels and summed the four cheating probabilities.</aside>
+<aside>[1:55–2:30] Data latihnya 416 video: 26 peserta, kamera depan dan samping, delapan perilaku, masing-masing 52 video. Coba tebak. Melihat sekeliling itu normal, tetapi mengintip berulang itu curang. Mengecek jam tangan pintar normal, menggunakannya curang. Kelasnya datang berpasangan yang sangat mirip, sering hanya beda beberapa derajat putaran kepala.</aside>
 </section>
 
-<section class="slide" data-t="First attempt">
-<p class="kick">First attempt</p>
-<h2>The first model watched the classroom, not the student.</h2>
+<section class="slide" data-t="Percobaan pertama">
+<p class="kick">Percobaan pertama</p>
+<h2>Model pertama memperhatikan ruangan, bukan pesertanya.</h2>
 <div class="row" style="gap:60px;align-items:center;flex:1">
 <div style="width:520px;display:flex;flex-direction:column;gap:22px">
-<p><span class="big" data-count="0.55" data-dec="2">0.55</span> <span class="soft">public LB</span></p>
-<p class="soft">Whole-frame DINOv2 embeddings, pooled over time, then logistic regression. The background is the same in every class; the signal is a small turn of the head.</p>
-<p class="s"><b class="y">The clue:</b> writing answers, the most ordinary behavior, was the one it got most wrong.</p>
+<p><span class="big" data-count="0.55" data-dec="2">0.55</span> <span class="soft">LB publik</span></p>
+<p class="soft">Embedding DINOv2 dari seluruh frame, dirata-rata terhadap waktu, lalu regresi logistik. Latar belakangnya sama di semua kelas; sinyalnya hanya putaran kepala kecil.</p>
+<p class="s"><b class="y">Petunjuknya:</b> menulis jawaban, perilaku paling biasa, justru yang paling sering salah.</p>
 </div>
 <div class="bars" style="flex:1" id="basebars"></div>
 </div>
-<p class="sm soft">Accuracy per behavior on held-out students. Dashed line: chance, 0.50.</p>
-<aside>Our first baseline used DINOv2 embeddings of the whole frame with a logistic regression, validated by holding out entire students. 0.57 in cross-validation, 0.55 on the leaderboard. Two lessons: whole-frame features drown the signal, so we needed person crops. And writing answers was the only behavior below chance. Chasing that anomaly led to our breakthrough.</aside>
+<p class="sm soft">Akurasi per perilaku pada peserta yang ditahan. Garis putus-putus: tebakan acak, 0.50.</p>
+<aside>[2:30–3:10] Baseline pertama kami memakai embedding DINOv2 dari seluruh frame dengan regresi logistik. Hasilnya 0.57 di validasi silang dan 0.55 di leaderboard, nyaris seperti lempar koin. Dua pelajaran: fitur seluruh frame menenggelamkan sinyal, jadi kami perlu crop ke peserta. Dan lihat grafiknya: menulis jawaban adalah satu-satunya perilaku di bawah tebakan acak. Anomali inilah yang membawa kami ke terobosan.</aside>
 </section>
 
-<section class="slide act" data-t="Act II: The discovery">
+<section class="slide act" data-t="Babak II: Temuan">
 <div class="cam" data-v="peek" data-play="10-20" data-hud="1"></div><div class="shade full"></div>
-<p class="num">ACT II</p>
-<h1>The labels were right, about the wrong seconds.</h1>
-<aside>Act two: the discovery.</aside>
+<p class="num">BABAK II</p>
+<h1>Labelnya benar, tapi untuk detik yang salah.</h1>
+<aside>[3:10–3:15] Babak kedua: temuan kami.</aside>
 </section>
 
-<section class="slide" data-t="The discovery">
-<p class="kick">Press play, or drag</p>
-<h2>The label lies for the first seven seconds.</h2>
+<section class="slide" data-t="Temuan">
+<p class="kick">Tekan putar, atau geser</p>
+<h2>Tujuh detik pertama, labelnya salah.</h2>
 <div class="row" style="gap:40px;flex:1;align-items:flex-start">
-<div style="width:900px;display:flex;flex-direction:column;gap:16px">
-<div class="cam win" id="scam" data-v="peek" data-still="0" data-hud="1" style="width:900px"></div>
+<div style="width:840px;display:flex;flex-direction:column;gap:16px">
+<div class="cam win" id="scam" data-v="peek" data-still="0" data-hud="1" style="width:840px"></div>
 <div style="position:relative"><div class="track" id="strack"></div><div class="head" id="shead"></div></div>
-<div class="ticks"><span style="left:1.5%">0 s</span><span style="left:40.6%">6.5</span><span style="left:46.9%">7.5</span><span style="left:97%">16 s</span></div>
+<div class="ticks"><span style="left:1.5%">0 d</span><span style="left:40.6%">6,5</span><span style="left:46.9%">7,5</span><span style="left:97%">16 d</span></div>
 </div>
 <div style="display:flex;flex-direction:column;gap:16px;flex:1">
-<button class="btn on" id="splay" style="align-self:flex-start">▶ Play</button>
-<input type="range" id="scrub" min="0" max="31" value="0" aria-label="Time in the video, in half seconds">
+<button class="btn on" id="splay" style="align-self:flex-start">▶ Putar</button>
+<input type="range" id="scrub" min="0" max="31" value="0" aria-label="Waktu dalam video, per setengah detik">
 <div style="display:flex;flex-direction:column;gap:10px"><button class="btn on" data-vid="peek">Repeated peeking</button><button class="btn" data-vid="around">Looking around</button></div>
 <p class="read mono" id="tread"></p>
 <p class="soft sm" id="tlabel"></p>
 </div>
 </div>
-<aside>Here is why writing confused the model. Press play. For the first seven seconds the student is just writing, yet the label says cheating for the whole video. At 7.5 seconds the peeking starts, and our training label switches. Switch to Looking around: same pattern, and there the behavior is normal. We found this in every behavior. Roughly half our cheating training windows showed writing; we were teaching the model that writing is cheating.</aside>
+<aside>[3:15–4:15] Inilah sebabnya model bingung pada perilaku menulis. Tekan putar. Selama tujuh detik pertama peserta hanya menulis, padahal label video ini curang untuk seluruh durasinya. Di detik 7,5 aksi mengintip dimulai, dan label latih kami berganti. Ganti ke Looking around: polanya sama, dan di sana perilakunya normal. Ini terjadi di semua perilaku. Akibatnya, kira-kira separuh jendela latih berlabel curang sebenarnya berisi orang menulis; kami tanpa sadar mengajari model bahwa menulis itu curang.</aside>
 </section>
 
-<section class="slide" data-t="Evidence">
-<p class="kick">Proved on train data only</p>
-<h2>Three signals agree on second eight.</h2>
+<section class="slide" data-t="Bukti">
+<p class="kick">Dibuktikan hanya dari data latih</p>
+<h2>Tiga sinyal sepakat di detik kedelapan.</h2>
 <div class="cols">
-<div class="box s"><span class="tag">BODY MOTION</span><b>Flat, then a jump</b><p>Nose and wrist motion from YOLO11-pose is flat for about 7 s, then rises sharply.</p></div>
-<div class="box s"><span class="tag">CHANGE POINT</span><b>Median onset 8.1 s</b><p>Half of all videos switch between 7.5 s and 9.1 s.</p></div>
-<div class="box s"><span class="tag">MODEL ERRORS</span><b>Wrong early, right late</b><p>A model trained on video labels fails before second 8 on held-out students.</p></div>
+<div class="box s"><span class="tag">GERAK TUBUH</span><b>Datar, lalu melonjak</b><p>Gerak hidung dan pergelangan tangan dari YOLO11-pose datar sekitar 7 detik, lalu naik tajam.</p></div>
+<div class="box s"><span class="tag">TITIK PERUBAHAN</span><b>Median awal 8,1 detik</b><p>Separuh video berubah antara detik 7,5 dan 9,1.</p></div>
+<div class="box s"><span class="tag">KESALAHAN MODEL</span><b>Salah di awal, benar di akhir</b><p>Model yang dilatih dengan label video gagal sebelum detik 8 pada peserta yang ditahan.</p></div>
 </div>
 <div class="fill"></div>
 <div id="boxplot" style="position:relative;height:120px"></div>
 <div class="ticks" id="bpticks"></div>
-<p class="sm soft">Per-video change point in body motion, 416 train videos. Box: middle 50%. Whiskers: 10th to 90th percentile. Grey band: the window we leave out.</p>
-<aside>Any labeling rule must come from train data only, so a separate notebook gathers three independent pieces of evidence. Body motion is flat for seven seconds, then jumps. The per-video change point has a median of 8.1 seconds, the middle half between 7.5 and 9.1. And a model trained on video labels is wrong before second eight and right after. All three point to the same place.</aside>
+<p class="sm soft">Titik perubahan gerak tubuh per video, 416 video latih. Kotak: 50% tengah. Garis: persentil ke-10 sampai ke-90. Pita abu-abu: jendela yang tidak dipakai.</p>
+<aside>[4:15–4:50] Aturan pelabelan apa pun harus berasal dari data latih saja, jadi kami membuat notebook terpisah dengan tiga bukti independen. Gerak tubuh datar selama tujuh detik lalu melonjak. Titik perubahan per video punya median 8,1 detik, dengan separuh video antara 7,5 dan 9,1. Dan model berlabel video salah sebelum detik delapan, benar sesudahnya. Ketiganya menunjuk ke titik yang sama.</aside>
 </section>
 
-<section class="slide" data-t="Timing rule">
-<p class="kick">Key innovation</p>
-<h2>One timing rule cleans every training window.</h2>
+<section class="slide" data-t="Aturan waktu">
+<p class="kick">Inovasi utama</p>
+<h2>Satu aturan waktu membersihkan semua jendela latih.</h2>
 <div class="fill"></div>
-<div class="track" style="height:80px"><div style="width:40.6%;background:var(--normal)">Writing answers · normal</div><div class="hatch" style="width:6.3%"></div><div style="flex:1;background:var(--y)">The video’s own behavior</div></div>
-<div class="ticks"><span style="left:1.5%">0 s</span><span style="left:40.6%">6.5 s</span><span style="left:46.9%">7.5 s</span><span style="left:97%">16 s</span></div>
+<div class="track" style="height:80px"><div style="width:40.6%;background:var(--normal)">Menulis jawaban · normal</div><div class="hatch" style="width:6.3%"></div><div style="flex:1;background:var(--y)">Perilaku sesuai judul video</div></div>
+<div class="ticks"><span style="left:1.5%">0 d</span><span style="left:40.6%">6,5 d</span><span style="left:46.9%">7,5 d</span><span style="left:97%">16 d</span></div>
 <div class="fill"></div>
 <div class="cols">
-<div class="s"><p class="big soft">0.67</p><p class="soft sm">VideoMAE, raw video labels (0.66–0.69)</p></div>
-<div class="s"><p class="big y" data-count="0.828" data-dec="3" data-from="0.67">0.828</p><p class="soft sm">Same VideoMAE, relabeled windows</p></div>
-<div class="s"><p class="sm soft">Committee labels untouched. Every video and behavior is used; only the ambiguous 1 s band is not sampled (FAQ #40, #57, #97).</p></div>
+<div class="s"><p class="big soft">0.67</p><p class="soft sm">VideoMAE, label video mentah (0.66–0.69)</p></div>
+<div class="s"><p class="big y" data-count="0.828" data-dec="3" data-from="0.67">0.828</p><p class="soft sm">VideoMAE yang sama, jendela dilabel ulang</p></div>
+<div class="s"><p class="sm soft">Label panitia tidak diubah. Semua video dan perilaku tetap dipakai; hanya pita ambigu 1 detik yang tidak diambil (FAQ #40, #57, #97).</p></div>
 </div>
-<aside>The rule: a window ending before 6.5 seconds is writing, normal. A window starting after 7.5 seconds gets the video's own behavior. The ambiguous second in between is skipped. We never change the committee's labels; we only decide which part of each video a label describes. The same VideoMAE went from about 0.67 to 0.83, with no other change.</aside>
+<aside>[4:50–5:30] Aturannya sederhana. Jendela yang berakhir sebelum detik 6,5 dilabel menulis, normal. Jendela yang mulai setelah 7,5 mendapat perilaku sesuai judul video. Satu detik di antaranya ambigu, jadi dilewati. Kami tidak pernah mengubah label panitia; kami hanya menentukan bagian video mana yang dimaksud label itu. VideoMAE yang sama naik dari sekitar 0.67 ke 0.83 tanpa perubahan lain.</aside>
 </section>
 
-<section class="slide" data-t="Why relabeling works">
-<p class="kick">Theory · label noise</p>
-<h2>Noisy labels teach the model to flip a coin on writing.</h2>
+<section class="slide" data-t="Mengapa relabel berhasil">
+<p class="kick">Teori · noise pada label</p>
+<h2>Label yang bising membuat model “melempar koin” saat melihat orang menulis.</h2>
 <div class="two">
 <div class="stack">
-<p class="body">Every training video opens with ~7 s of writing, but half the videos carry a cheat label. So the same-looking input, a student writing, arrives with label 1 in one video and label 0 in the next.</p>
-<p class="body">A classifier trained with cross-entropy learns the <b>conditional mean of its labels</b>. For writing, that mean is the share of writing seconds that carry a cheat label: about <b>0.43</b>. That sits right on the decision boundary, so writing became a coin flip. That is exactly the 0.44 accuracy we saw.</p>
-<p class="body">The timing rule removes this <b>class-conditional noise</b> at the source: writing seconds now always carry label 0, and the model can spend its capacity on the behaviors.</p>
+<p class="body">Setiap video latih dibuka dengan ~7 detik menulis, tetapi separuh video berlabel curang. Jadi masukan yang tampak sama, peserta menulis, datang dengan label 1 di satu video dan label 0 di video lain.</p>
+<p class="body">Classifier yang dilatih dengan cross-entropy mempelajari <b>rata-rata bersyarat labelnya</b>. Untuk menulis, rata-ratanya adalah porsi detik menulis yang berlabel curang: sekitar <b>0.43</b>. Itu tepat di batas keputusan, jadi menulis menjadi lempar koin, persis akurasi 0.44 yang kami lihat.</p>
+<p class="body">Aturan waktu menghapus <b>noise bersyarat kelas</b> ini dari sumbernya: detik menulis selalu berlabel 0.</p>
 </div>
 <div class="stack">
-<div class="eq s">p*(cheat | x) = E[ y | x ]<br><br>writing seconds labeled cheat<br>= 208 × 7 s / (364 × 7 s + 52 × 16 s)<br>≈ <b>0.43</b></div>
-<div class="eq s">after relabeling: E[ y | writing ] = <b>0</b></div>
-<p class="sm soft s">Back-of-envelope: 208 cheat videos with a 7 s writing prelude, over the preludes of all 364 non-writing videos plus the 52 full writing videos. Real durations give 0.43 as well.</p>
+<div class="eq s">p*(curang | x) = E[ y | x ]<br><br>detik menulis berlabel curang<br>= 208 × 7 d / (364 × 7 d + 52 × 16 d)<br>≈ <b>0.43</b></div>
+<div class="eq s">setelah relabel: E[ y | menulis ] = <b>0</b></div>
+<p class="sm soft s">Perkiraan kasar: 208 video curang dengan pembuka menulis 7 detik, dibagi pembuka 364 video non-menulis ditambah 52 video menulis penuh. Durasi asli juga menghasilkan 0.43.</p>
 </div>
 </div>
-<aside>Why did relabeling help so much? A classifier trained with cross-entropy converges toward the conditional mean of its labels given the input. Writing looks the same in every video, but it shows up in cheating videos with label one and in normal videos with label zero. Counting seconds, about 43 percent of writing seconds carried a cheat label. So the best the model could do on writing was output about 0.43, right on the decision boundary. That is exactly the near-chance accuracy on writing we saw in the baseline. The timing rule removes this class-conditional label noise at its source, so writing is consistently zero and the model's capacity goes to the actual behaviors.</aside>
+<aside>[5:30–6:20] Mengapa relabel ini sangat membantu? Classifier yang dilatih dengan cross-entropy akan mendekati rata-rata bersyarat dari labelnya. Menulis terlihat sama di semua video, tetapi muncul di video curang dengan label satu dan di video normal dengan label nol. Jika dihitung per detik, sekitar 43 persen detik menulis membawa label curang. Jadi keluaran terbaik model untuk menulis hanya sekitar 0.43, tepat di batas keputusan. Itulah akurasi hampir acak yang kami lihat di baseline. Aturan waktu menghapus noise ini dari sumbernya.</aside>
 </section>
 
-<section class="slide act" data-t="Act III: The system">
+<section class="slide act" data-t="Babak III: Sistem">
 <div class="cam" data-v="around" data-play="14-31" data-hud="1"></div><div class="shade full"></div>
-<p class="num">ACT III</p>
-<h1>Then we built the watcher.</h1>
-<aside>Act three: the system.</aside>
+<p class="num">BABAK III</p>
+<h1>Lalu kami membangun pengawasnya.</h1>
+<aside>[6:20–6:25] Babak ketiga: sistemnya.</aside>
 </section>
 
-<section class="slide" data-t="Evolution">
-<p class="kick">Approach evolution · CV F1-macro, 5 folds by student</p>
-<h2>Fixing the labels beat every new model.</h2>
+<section class="slide" data-t="Evolusi">
+<p class="kick">Evolusi pendekatan · CV F1-macro, 5 fold per peserta</p>
+<h2>Memperbaiki label mengalahkan setiap model baru.</h2>
 <div class="bars" id="journey" style="flex:1;justify-content:center;gap:14px"></div>
-<aside>Our journey, measured the same way throughout. Whole-frame DINOv2 0.57. Pose LightGBM 0.63. VideoMAE on person crops with original labels about 0.68. Then relabeling: the same model jumps to 0.83, the biggest step by far. Adding pose 0.84, V-JEPA 2 0.86, final blend 0.864. Fixing labels was worth more than every architecture change combined.</aside>
+<aside>[6:25–6:55] Perjalanan kami, diukur dengan cara yang sama: lima fold yang masing-masing menahan peserta utuh. DINOv2 0.57, pose LightGBM 0.63, VideoMAE dengan label asli sekitar 0.68. Lalu relabel: model yang sama melompat ke 0.83, lompatan terbesar. Tambah pose 0.84, V-JEPA 2 0.86, blend akhir 0.864. Memperbaiki label bernilai lebih dari semua perubahan arsitektur digabung.</aside>
 </section>
 
-<section class="slide" data-t="Final system">
-<p class="kick">The final system</p>
-<h2>Seven models, one view of the student.</h2>
+<section class="slide" data-t="Sistem akhir">
+<p class="kick">Sistem akhir</p>
+<h2>Tujuh model, satu sudut pandang: pesertanya.</h2>
 <div class="fill"></div>
 <div class="pipe">
-<div class="box s"><span class="tag">INPUT</span><b>Test clip</b><p>30 frames, judged alone</p></div>
+<div class="box s"><span class="tag">MASUKAN</span><b>Klip uji</b><p>30 frame, dinilai sendiri</p></div>
 <div class="flow s"></div>
-<div class="box s"><span class="tag">PERCEPTION</span><b>YOLO11-pose</b><p>Person box and 17 keypoints per frame</p></div>
+<div class="box s"><span class="tag">PERSEPSI</span><b>YOLO11-pose</b><p>Kotak orang dan 17 titik tubuh per frame</p></div>
 <div class="flow s"></div>
 <div style="display:flex;flex-direction:column;gap:12px" class="s">
-<div class="box" style="padding:16px 24px;border-color:var(--y)"><b>3 × V-JEPA 2 ViT-L</b><p>SSv2 weights · person crop, 2 seeds · upper-body crop</p></div>
-<div class="box" style="padding:16px 24px"><b>3 × VideoMAE</b><p>Base person · Base upper · Large</p></div>
-<div class="box" style="padding:16px 24px"><b>Pose LightGBM</b><p>Keypoint motion features</p></div>
+<div class="box" style="padding:16px 24px;border-color:var(--y)"><b>3 × V-JEPA 2 ViT-L</b><p>Bobot SSv2 · crop orang, 2 seed · crop tubuh atas</p></div>
+<div class="box" style="padding:16px 24px"><b>3 × VideoMAE</b><p>Base orang · Base tubuh atas · Large</p></div>
+<div class="box" style="padding:16px 24px"><b>Pose LightGBM</b><p>Fitur gerak titik tubuh</p></div>
 </div>
 <div class="flow s"></div>
-<div class="box decide s"><span class="tag" style="color:#101418">DECISION</span><b>Cheat if p ≥ 0.45</b><p>One fixed cut per clip</p></div>
+<div class="box decide s"><span class="tag" style="color:#101418">KEPUTUSAN</span><b>Curang jika p ≥ 0.45</b><p>Satu ambang tetap per klip</p></div>
 </div>
 <div class="fill"></div>
-<p class="box s mono" style="font-size:22px;display:block">p = 0.7 × (0.65 × mean V-JEPA 2 + 0.35 × mean VideoMAE) + 0.3 × pose</p>
-<p class="sm soft">Video models predict all 8 behaviors; the cheat probability is the sum of the 4 cheating classes.</p>
-<aside>Each clip goes through YOLO11-pose to find the student. Six fine-tuned video transformers score the crop: three V-JEPA 2 large models, our strongest, and three VideoMAE models for diversity. A LightGBM on pose motion adds a cheap, very different signal. The blend favors V-JEPA 2, and we call it cheating at 0.45. All pretrained weights are public and allowed; every classifier was trained only on train.</aside>
+<p class="box s mono" style="font-size:22px;display:block">p = 0.7 × (0.65 × rata-rata V-JEPA 2 + 0.35 × rata-rata VideoMAE) + 0.3 × pose</p>
+<p class="sm soft">Model video memprediksi 8 perilaku; peluang curang = jumlah peluang 4 kelas curang. Setiap klip dibaca sebagai frame genap dan ganjil (15 fps) lalu dirata-rata.</p>
+<aside>[6:55–7:40] Setiap klip masuk ke YOLO11-pose untuk menemukan peserta. Enam video transformer yang di-fine-tune menilai crop-nya: tiga V-JEPA 2 Large, model terkuat kami, dan tiga VideoMAE untuk keberagaman. LightGBM pada gerak pose memberi sinyal yang murah dan sangat berbeda. Setiap model membaca 30 frame sebagai dua tampilan 15 fps, genap dan ganjil, lalu dirata-rata. Blend-nya mengutamakan V-JEPA 2, dan kami menyebut curang di atas 0.45. Semua bobot pretrained publik dan diizinkan; semua classifier hanya dilatih di data latih.</aside>
 </section>
 
-<section class="slide" data-t="Why video transformers">
-<p class="kick">Theory · why motion models</p>
-<h2>Cheating is a movement, not a picture.</h2>
+<section class="slide" data-t="Mengapa V-JEPA 2">
+<p class="kick">Teori · mengapa V-JEPA 2 dengan Something-Something v2</p>
+<h2>Kecurangan adalah gerakan, bukan gambar.</h2>
 <div class="two">
 <div class="stack">
-<p class="body">A single frame of “peeking” and of “looking around” can be identical. What differs is the <b>trajectory</b>: how often the head turns, how far, and whether it returns. So the model must see <b>time</b>.</p>
-<p class="body">Video transformers split a clip into <b>spatiotemporal tubes</b> (patches that span 2 frames) and let attention compare every tube with every other one, across space and time.</p>
-<p class="body">VideoMAE is pretrained by hiding <b>about 90%</b> of those tubes and rebuilding them. With so little visible, copying from a neighbouring frame is impossible, so the network must learn how things move.</p>
+<p class="body"><b>Model video.</b> Satu frame “mengintip” dan “melihat sekeliling” bisa identik; yang membedakan adalah <b>lintasan</b> kepala dari waktu ke waktu. Video transformer memotong klip menjadi tube ruang-waktu dan membandingkan semuanya dengan attention.</p>
+<p class="body"><b>Prediksi di ruang fitur.</b> VideoMAE merekonstruksi piksel, sehingga sebagian kapasitasnya terpakai untuk tekstur dan cahaya. V-JEPA 2 memprediksi bagian yang ditutup di <b>ruang fitur</b>, sehingga bisa fokus pada pose dan gerak.</p>
+<p class="body"><b>Tugas pretraining yang tepat.</b> Kelas Kinetics sering bisa ditebak dari latarnya; 174 kelas SSv2 hanya beda arah gerak (“mendorong ke kiri” vs “ke kanan”). Hasilnya: <b>0.859</b> CV vs <b>0.828</b>.</p>
 </div>
 <div class="stack">
-<div class="eq s">clip: 16 frames × 224²<br>→ tubes of 2 × 16 × 16 px<br>→ 8 × 14 × 14 = <b>1,568 tokens</b><br><br>attention(tube<sub>i</sub>, tube<sub>j</sub>)<br>over space <b>and</b> time</div>
-<div class="eq s">frame model:  f(x<sub>t</sub>)  → appearance<br>video model:  f(x<sub>t..t+1s</sub>) → motion</div>
+<div class="eq s">16 frame × 224² → tube 2 × 16 × 16<br>→ <b>1,568 token</b>, attention ruang <b>dan</b> waktu</div>
+<div class="eq s">VideoMAE:  min ‖ x̂<sub>tutup</sub> − x<sub>tutup</sub> ‖  (piksel)<br>V-JEPA 2:  min ‖ ŝ<sub>tutup</sub> − s̄<sub>tutup</sub> ‖  (fitur)</div>
+<div class="eq s">Kinetics-400 → bias latar<br>SSv2        → <b>bias gerak</b>  ✓ cocok untuk tugas ini</div>
 </div>
 </div>
-<aside>Why video transformers instead of frame features? Because cheating is a movement, not a picture. A single frame of repeated peeking can look identical to a frame of looking around; what separates them is the trajectory of the head over time. Video transformers cut the clip into spatiotemporal tubes, patches spanning two frames, and attention compares all of them across space and time. VideoMAE is pretrained by masking about ninety percent of those tubes and reconstructing them. With so little visible, it cannot just copy a neighbouring frame, so it is forced to model motion. That is the inductive bias we wanted.</aside>
+<aside>[7:40–8:20] Mengapa model video, dan mengapa V-JEPA 2? Kecurangan adalah gerakan, bukan gambar: satu frame mengintip bisa sama persis dengan satu frame melihat sekeliling, yang membedakan adalah lintasan kepala. Video transformer melihat ruang dan waktu sekaligus. V-JEPA 2 memprediksi bagian yang ditutup di ruang fitur, bukan piksel, sehingga tidak membuang kapasitas untuk tekstur. Dan checkpoint-nya dilatih pada Something-Something v2, dataset yang kelasnya hanya beda arah gerak, sehingga sudah peka terhadap gerakan halus. Di data kami: 0.859 dibanding 0.828.</aside>
 </section>
 
-<section class="slide" data-t="Why V-JEPA 2">
-<p class="kick">Theory · why V-JEPA 2 on Something-Something v2</p>
-<h2>Predict meaning, not pixels; learn from motion-heavy actions.</h2>
+<section class="slide" data-t="Mengapa ensemble">
+<p class="kick">Teori · ensemble dan rata-rata saat uji</p>
+<h2>Rata-ratakan model yang salahnya berbeda-beda.</h2>
 <div class="two">
 <div class="stack">
-<p class="body"><b>Latent prediction.</b> VideoMAE rebuilds hidden pixels, so part of its capacity goes into texture, lighting and clothing. V-JEPA 2 predicts the hidden regions in <b>feature space</b> instead, so it can ignore detail that does not matter and keep what does: pose and movement.</p>
-<p class="body"><b>The right prior task.</b> Kinetics actions can often be guessed from the scene alone (a pool means swimming). Something-Something v2 cannot: its 174 classes differ only by motion, like “pushing something left” vs “right”. A model trained on it already pays attention to direction and timing.</p>
-<p class="body">Result on our data: V-JEPA 2 alone scored <b>0.859</b> CV, against <b>0.828</b> for VideoMAE.</p>
+<p class="body">Merata-rata M model dengan varians error σ² dan korelasi ρ hanya mengecilkan bagian yang <b>tidak berkorelasi</b>. Jadi <b>keberagaman</b> lebih penting dari jumlah: backbone berbeda, crop berbeda, seed berbeda, dan jenis masukan berbeda (pose).</p>
+<p class="body">Bobot mengikuti bukti: V-JEPA 2 terkuat di CV, jadi mendapat 0.65 dari porsi video. Pose tetap 0.3 karena kesalahannya paling tidak berkorelasi.</p>
+<p class="body">Tampilan frame genap/ganjil adalah ide yang sama saat uji: dua sampel 15 fps dari detik yang sama, dirata-rata, sehingga tidak ada satu frame yang menentukan.</p>
 </div>
 <div class="stack">
-<div class="eq s">VideoMAE:  min ‖ x̂<sub>masked</sub> − x<sub>masked</sub> ‖  (pixels)<br><br>V-JEPA 2:  min ‖ ŝ<sub>masked</sub> − s̄<sub>masked</sub> ‖  (features)</div>
-<div class="eq s">Kinetics-400 → scene bias<br>SSv2        → <b>motion bias</b>  ✓ our task</div>
-</div>
-</div>
-<aside>Why V-JEPA 2, and why its Something-Something checkpoint? Two reasons. First, VideoMAE reconstructs pixels, so some of its capacity is spent on texture, lighting and clothing. V-JEPA 2 predicts the masked regions in feature space, so it can discard detail that does not matter and keep pose and motion. Second, the pretraining task matters. Kinetics actions can often be recognized from the scene alone. Something-Something v2 cannot: its classes differ only by motion and direction. A backbone tuned on it already attends to the kind of subtle, directional movement that separates peeking from looking around. On our data that showed up as 0.859 versus 0.828 in cross-validation.</aside>
-</section>
-
-<section class="slide" data-t="Why crops and pose">
-<p class="kick">Theory · signal to noise</p>
-<h2>Crop away the classroom; add a skeleton that ignores appearance.</h2>
-<div class="two">
-<div class="stack">
-<p class="body"><b>Person crop.</b> Every class shares the same room, desks and chairs, so the background is pure noise. Cropping to the YOLO person box before resizing to 224 px puts several times more pixels on the head and hands, exactly where the signal is.</p>
-<p class="body"><b>Upper-body crop.</b> A second view that zooms further on head and shoulders, for glances and peeks.</p>
-<p class="body"><b>Pose LightGBM.</b> 17 keypoints describe geometry only: no clothing, lighting or face. Its mistakes look different from the video models’ mistakes, which is what makes it useful in a blend (+0.013 CV on top of VideoMAE).</p>
-</div>
-<div class="stack">
-<div class="eq s">whole frame 640×360 → 224<br>  student ≈ small part of the image<br><br>person box → 224<br>  student fills the input  ✓</div>
-<div class="eq s">pose features: how the 17 keypoints move during the second, invariant to how the student <b>looks</b></div>
-</div>
-</div>
-<aside>Why crop to the person, and why keep a pose model? Every class is filmed in the same room, so the background carries no information; it is pure noise for the classifier. Cropping to the person box before resizing to 224 pixels gives the network several times more pixels on the head and hands. The upper-body crop goes further for glances. The pose model sees only 17 keypoints: geometry with no clothing, lighting or face. Its errors are different from the video models' errors, and that difference is what makes it valuable in the blend. Adding it lifted VideoMAE from 0.828 to 0.841.</aside>
-</section>
-
-<section class="slide" data-t="Why 8 classes">
-<p class="kick">Theory · output design</p>
-<h2>Learn eight behaviors, then add up the four that are cheating.</h2>
-<div class="two">
-<div class="stack">
-<p class="body">A single “cheat” class lumps four very different movements together (looking down, glancing sideways, reading notes, using a watch). That class has <b>several separate modes</b>, which is hard for one output to learn.</p>
-<p class="body">Training on the 8 named behaviors (allowed, FAQ #34) gives each movement its own target. Near-twins like <b>using</b> vs <b>checking</b> a watch are pushed apart directly, instead of only through a binary label.</p>
-<p class="body">The softmax over 8 classes still gives a proper probability, so cheat is just the sum.</p>
-</div>
-<div class="stack">
-<div class="eq s">P(cheat | x) = Σ<sub>k ∈ C</sub> softmax(z)<sub>k</sub><br><br>C = { under desk, hidden notes,<br>      repeated peeking, using watch }</div>
-<div class="eq s">writing seconds → class “Writing answers”<br>by the timing rule, never a cheat class</div>
-</div>
-</div>
-<aside>Why predict eight behaviors instead of a single cheat flag? Cheating here is four different movements. A single cheat output would have to cover several separate modes in feature space, which is harder to learn. Training on the eight named behaviors, which the FAQ allows, gives each movement its own target and directly separates the near-twin pairs, like using versus checking a smartwatch. Because the softmax gives a proper distribution, the probability of cheating is simply the sum over the four cheating classes.</aside>
-</section>
-
-<section class="slide" data-t="Why an ensemble">
-<p class="kick">Theory · ensembling and test-time averaging</p>
-<h2>Average models that make different mistakes.</h2>
-<div class="two">
-<div class="stack">
-<p class="body">Averaging M models with error variance σ² and correlation ρ shrinks the variance as shown on the right. Only the uncorrelated part falls, so <b>diversity</b> matters more than count: different backbones (V-JEPA 2, VideoMAE), different crops, different seeds, and a different input type (pose).</p>
-<p class="body">Weights follow evidence: V-JEPA 2 was strongest in CV, so it gets 0.65 of the video share. Pose keeps 0.3 because it is the least correlated.</p>
-<p class="body">The even/odd frame views are the same idea at test time: two phase-shifted 15 fps samples of one second, averaged, so no single frame decides.</p>
-</div>
-<div class="stack">
-<div class="eq s">Var( mean of M ) = ρσ² + (1 − ρ) σ² / M</div>
+<div class="eq s">Var( rata-rata M ) = ρσ² + (1 − ρ) σ² / M</div>
 <div class="eq s">p = 0.7 × (0.65 · V-JEPA 2 + 0.35 · VideoMAE)<br>  + 0.3 × pose</div>
-<div class="eq s">p<sub>clip</sub> = ½ [ f(frames 0,2,…,28) + f(frames 1,3,…,29) ]</div>
+<div class="eq s">p<sub>klip</sub> = ½ [ f(frame 0,2,…,28) + f(frame 1,3,…,29) ]</div>
 </div>
 </div>
-<aside>Why an ensemble, and why these weights? If you average M models whose errors have variance sigma squared and correlation rho, the variance of the average is rho sigma squared plus one minus rho times sigma squared over M. Only the uncorrelated part shrinks, so diversity matters more than the number of models. That is why we mixed two backbones, two crops, multiple seeds and a pose model with a completely different input. V-JEPA 2 was strongest in cross-validation, so it gets the larger share of the video weight, and pose keeps 30 percent because its errors are the least correlated. The even and odd frame views apply the same principle at test time: two phase-shifted samples of the same second, averaged, so no single frame decides.</aside>
+<aside>[8:20–9:00] Mengapa ensemble, dan mengapa bobot ini? Jika kita merata-rata M model dengan varians error sigma kuadrat dan korelasi rho, variansnya menjadi rho sigma kuadrat ditambah satu dikurangi rho kali sigma kuadrat per M. Hanya bagian yang tidak berkorelasi yang mengecil, jadi keberagaman lebih penting daripada jumlah. Itulah sebabnya kami mencampur dua backbone, dua crop, beberapa seed, dan model pose. V-JEPA 2 terkuat, jadi bobotnya lebih besar; pose tetap 30 persen karena kesalahannya paling berbeda. Frame genap dan ganjil menerapkan prinsip yang sama saat uji.</aside>
 </section>
 
-<section class="slide" data-t="All 30 frames">
-<p class="kick">Inference detail</p>
-<h2>Every frame counts, at the frame rate training saw.</h2>
-<p class="lead">Models were trained at 15 fps. Each test clip is read as two 15 fps views, then averaged inside the clip.</p>
+<section class="slide act" data-t="Babak IV: Hasil">
+<div class="cam" data-v="peek" data-play="16-31" data-hud="1"></div><div class="shade full"></div>
+<p class="num">BABAK IV</p>
+<h1>Hasilnya.</h1>
+<aside>[9:00–9:05] Babak keempat: hasilnya.</aside>
+</section>
+
+<section class="slide" data-t="Hasil">
+<div class="cam" data-v="peek" data-play="15-31" data-hud="1"></div><div class="shade full" style="background:rgba(7,9,11,.85)"></div>
+<p class="kick">Leaderboard akhir · F1-macro · sesuai aturan</p>
+<div class="fill"></div>
+<p style="font-size:240px;font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--y);font-variant-numeric:tabular-nums" data-count="0.89177" data-dec="5" data-from="0.55">0.89177</p>
+<p class="soft" style="margin-top:16px">Leaderboard publik 0.9037 · validasi silang 0.864. Skor akhir berada di antara keduanya.</p>
+<div class="fill"></div>
+<div class="cols" style="--n:4;border-top:1px solid var(--line);padding-top:24px" id="ladder"></div>
+<aside>[9:05–9:35] Hasilnya: skor akhir 0.89177 F1-macro, naik dari titik awal 0.55. Di leaderboard publik submission yang sama mendapat 0.9037, dan validasi silang kami 0.864. Skor akhir berada di antara keduanya, tanda model tidak overfit pada split publik. Tangga di bawah menunjukkan tahapan di leaderboard publik.</aside>
+</section>
+
+<section class="slide" data-t="Pelajaran">
+<p class="kick">Pelajaran</p>
+<h2>Pesan kami untuk tim berikutnya.</h2>
+<div class="fill"></div>
+<div class="cols">
+<div class="box s"><b>Lihat datanya sebelum menyetel model</b><p>Tiga puluh dua thumbnail dari satu video lebih berharga daripada semua pergantian backbone. Kelas terburuk menunjuk langsung ke masalah label.</p></div>
+<div class="box s"><b>Validasi seperti data uji dibuat</b><p>Fold per peserta, label per jendela, dan satu ambang tetap menjaga CV dan leaderboard bergerak bersama.</p></div>
+<div class="box s"><b>Jadikan aturan sebagai batasan desain</b><p>Kami melepas jalan pintas frame genap saja dan anotasi buatan sendiri. Hasil yang bisa dipertanggungjawabkan lebih baik.</p></div>
+</div>
+<div class="fill"></div>
+<p class="sm soft">Berikutnya: model yang melokalisasi kapan perilaku dimulai, dan backbone lebih ringan untuk pengawasan real time.</p>
+<aside>[9:35–10:00] Tiga pelajaran. Lihat datanya sebelum menyetel model: lompatan terbesar kami datang dari thumbnail, bukan jaringan yang lebih besar. Validasi seperti data uji dibuat. Dan jadikan aturan sebagai batasan desain: setiap angka yang kami tunjukkan bisa kami pertanggungjawabkan.</aside>
+</section>
+
+<section class="slide" data-t="Terima kasih">
+<div class="cam" data-v="around" data-still="31" data-hud="end"></div><div class="shade"></div>
+<p class="kick">Tim 3 Calon Wapres</p>
+<div class="fill"></div>
+<h1>Terima kasih.</h1>
+<p class="lead" style="max-width:780px">Silakan bertanya. Notebook dan analisis waktu siap dibuka.</p>
+<div class="fill"></div>
+<p class="mono sm soft">11 notebook · 7 model · 1 aturan waktu · 0.55 → <span class="slab">0.89177</span></p>
+<aside>[10:00] Terima kasih. Singkatnya: label latih menggambarkan detik yang salah, kami memperbaikinya dengan aturan yang diturunkan hanya dari data latih, lalu membangun ensemble model video yang fokus pada peserta. Kami siap menjawab pertanyaan. Tekan B untuk slide cadangan.</aside>
+</section>
+
+<section class="slide" data-t="Cadangan: model video" data-backup>
+<p class="kick">Cadangan · teori</p>
+<h2>Mengapa video transformer, bukan model per frame?</h2>
+<div class="two">
+<div class="stack">
+<p class="body">Video transformer membagi klip menjadi <b>tube ruang-waktu</b> (patch yang mencakup 2 frame), dan attention membandingkan setiap tube dengan tube lain, lintas ruang dan waktu.</p>
+<p class="body">VideoMAE dilatih dengan menutup <b>sekitar 90%</b> tube lalu merekonstruksinya. Dengan sedikit yang terlihat, model tidak bisa menyalin dari frame tetangga, sehingga harus mempelajari gerak.</p>
+</div>
+<div class="stack">
+<div class="eq">model frame:  f(x<sub>t</sub>)  → tampilan<br>model video:  f(x<sub>t..t+1d</sub>) → <b>gerak</b></div>
+</div>
+</div>
+<aside>Jika ditanya mengapa bukan model per frame: kecurangan dibedakan oleh gerak. Pretraining VideoMAE dengan masking tinggi memaksa model mempelajari dinamika, bukan tampilan.</aside>
+</section>
+
+<section class="slide" data-t="Cadangan: crop dan pose" data-backup>
+<p class="kick">Cadangan · teori</p>
+<h2>Buang ruangannya; tambahkan kerangka yang tidak peduli penampilan.</h2>
+<div class="two">
+<div class="stack">
+<p class="body"><b>Crop orang.</b> Semua kelas direkam di ruangan yang sama, jadi latar belakang hanyalah noise. Crop ke kotak YOLO sebelum resize ke 224 piksel memberi beberapa kali lebih banyak piksel pada kepala dan tangan.</p>
+<p class="body"><b>Crop tubuh atas.</b> Tampilan kedua yang lebih dekat ke kepala dan bahu, untuk lirikan.</p>
+<p class="body"><b>Pose LightGBM.</b> 17 titik tubuh hanya berisi geometri: tanpa pakaian, cahaya, atau wajah. Kesalahannya berbeda dari model video (+0.013 CV di atas VideoMAE).</p>
+</div>
+<div class="stack">
+<div class="eq">frame penuh 640×360 → 224<br>  peserta = bagian kecil gambar<br><br>kotak orang → 224<br>  peserta memenuhi masukan  ✓</div>
+</div>
+</div>
+<aside>Jika ditanya soal crop dan pose: latar belakang tidak membawa informasi, crop menambah resolusi efektif pada peserta, dan pose memberi sinyal geometris yang kesalahannya berbeda dari model video.</aside>
+</section>
+
+<section class="slide" data-t="Cadangan: 8 kelas" data-backup>
+<p class="kick">Cadangan · teori</p>
+<h2>Pelajari delapan perilaku, lalu jumlahkan empat yang curang.</h2>
+<div class="two">
+<div class="stack">
+<p class="body">Satu kelas “curang” menggabungkan empat gerakan yang sangat berbeda, sehingga kelas itu punya <b>beberapa mode terpisah</b> yang sulit dipelajari oleh satu keluaran.</p>
+<p class="body">Melatih 8 perilaku bernama (diizinkan, FAQ #34) memberi setiap gerakan targetnya sendiri dan memisahkan pasangan mirip, seperti menggunakan vs mengecek jam tangan.</p>
+</div>
+<div class="stack">
+<div class="eq">P(curang | x) = Σ<sub>k ∈ C</sub> softmax(z)<sub>k</sub><br><br>C = { bawah meja, catatan tersembunyi,<br>      mengintip berulang, pakai jam }</div>
+</div>
+</div>
+<aside>Jika ditanya mengapa 8 kelas: setiap gerakan curang mendapat targetnya sendiri, pasangan mirip dipisahkan langsung, dan softmax tetap memberi peluang yang valid sehingga peluang curang adalah jumlahnya.</aside>
+</section>
+
+<section class="slide" data-t="Cadangan: 30 frame" data-backup>
+<p class="kick">Cadangan · detail inferensi</p>
+<h2>Semua frame dipakai, pada frame rate yang sama dengan latihan.</h2>
+<p class="lead">Model dilatih pada 15 fps. Setiap klip uji dibaca sebagai dua tampilan 15 fps, lalu dirata-rata di dalam klip.</p>
 <div class="fill"></div>
 <div class="fr" id="frames"></div>
-<div class="row" style="gap:12px"><button class="btn" data-fv="e">Even view</button><button class="btn" data-fv="o">Odd view</button><button class="btn on" data-fv="b">Both, averaged</button></div>
+<div class="row" style="gap:12px"><button class="btn" data-fv="e">Tampilan genap</button><button class="btn" data-fv="o">Tampilan ganjil</button><button class="btn on" data-fv="b">Keduanya, dirata-rata</button></div>
 <div class="fill"></div>
-<p class="s soft">Even frames alone scored <b class="y">0.905</b> but skip half the clip (FAQ #66, #70). We submitted the compliant version: <b class="y">0.9037</b> public, <b class="y">0.89177</b> final.</p>
-<aside>Our models were trained at 15 frames per second, but test clips have 30. Taking every second frame scored 0.905, but the FAQ requires all 30. So each model scores even and odd frames as two 15-fps views of the same second, averaged within the clip. Every frame used, frame rates match training, nothing shared between clips.</aside>
+<p class="soft">Frame genap saja mendapat <b class="y">0.905</b> di LB publik tetapi melewatkan separuh klip (FAQ #66, #70). Kami mengirim versi yang patuh: <b class="y">0.9037</b> publik, <b class="y">0.89177</b> akhir.</p>
+<aside>Jika ditanya soal 30 frame: memakai frame genap saja mendapat 0.905 tetapi FAQ mewajibkan semua frame, jadi kami memakai genap dan ganjil sebagai dua tampilan lalu merata-ratanya.</aside>
 </section>
 
-<section class="slide" data-t="Threshold">
-<p class="kick">Robustness check · drag the slider</p>
-<h2>The threshold sits on a plateau, not a spike.</h2>
+<section class="slide" data-t="Cadangan: ambang" data-backup>
+<p class="kick">Cadangan · uji ketahanan · geser slider</p>
+<h2>Ambangnya berada di dataran, bukan di puncak sempit.</h2>
 <div class="row" style="gap:70px;flex:1;align-items:center">
 <div style="width:560px;display:flex;flex-direction:column;gap:18px">
-<p class="soft">Out-of-fold F1 of the exact final blend</p>
+<p class="soft">F1 out-of-fold dari blend akhir</p>
 <p class="big y" id="thf1" style="font-size:120px"></p>
 <p class="read" id="thlab"></p>
-<input type="range" id="th" min="0" max="3" value="1" aria-label="Threshold">
-<p class="sm soft">Picked on the public LB (allowed by FAQ #85, #95), confirmed on train validation.</p>
+<input type="range" id="th" min="0" max="3" value="1" aria-label="Ambang">
+<p class="sm soft">Dipilih di LB publik (diizinkan FAQ #85, #95), dikonfirmasi di validasi data latih.</p>
 </div>
 <div class="bars" id="thbars" style="flex:1"></div>
 </div>
-<aside>Tuning a threshold on a public leaderboard invites the question: did you overfit? We checked the exact blend on out-of-fold train predictions. Move the slider: between 0.40 and 0.55 F1 changes by under one point. 0.45 sits on that plateau, so it should hold on the private leaderboard. One fixed cut per clip, never a top-percentage rule.</aside>
+<aside>Jika ditanya apakah ambang overfit ke leaderboard: antara 0.40 dan 0.55 F1 out-of-fold berubah kurang dari satu poin, jadi 0.45 berada di dataran yang stabil.</aside>
 </section>
 
-<section class="slide act" data-t="Act IV: The verdict">
-<div class="cam" data-v="peek" data-play="16-31" data-hud="1"></div><div class="shade full"></div>
-<p class="num">ACT IV</p>
-<h1>The verdict.</h1>
-<aside>Act four: the verdict.</aside>
-</section>
-
-<section class="slide" data-t="Result">
-<div class="cam" data-v="peek" data-play="15-31" data-hud="1"></div><div class="shade full" style="background:rgba(7,9,11,.85)"></div>
-<p class="kick">Final leaderboard · F1-macro · fully rule-compliant</p>
-<div class="fill"></div>
-<p style="font-size:240px;font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--y);font-variant-numeric:tabular-nums" data-count="0.89177" data-dec="5" data-from="0.55">0.89177</p>
-<p class="soft" style="margin-top:16px">Public leaderboard 0.9037 · train cross-validation 0.864. The final sits between the two.</p>
-<div class="fill"></div>
-<div class="cols" style="--n:4;border-top:1px solid var(--line);padding-top:24px" id="ladder"></div>
-<aside>The result: a final score of 0.89177 F1-macro, counting up from where we started at 0.55. On the public leaderboard the same submission scored 0.9037, and our own cross-validation said 0.864. The final lands between them, which tells us the model generalizes and that we did not overfit the public split. The ladder shows how we got there on the public board: relabeled VideoMAE and pose at 0.883, one V-JEPA 2 at 0.9007, and the full blend with 30-frame inference at 0.9037.</aside>
-</section>
-
-<section class="slide" data-t="Dropped">
-<p class="kick">What we left on the floor</p>
-<h2>Good ideas we left out, and why.</h2>
+<section class="slide" data-t="Cadangan: ide yang dibuang" data-backup>
+<p class="kick">Cadangan</p>
+<h2>Ide bagus yang kami tinggalkan, dan alasannya.</h2>
 <table>
-<thead><tr><th>Idea</th><th>Score</th><th>Why it is not in the final</th></tr></thead>
+<thead><tr><th>Ide</th><th>Skor</th><th>Mengapa tidak dipakai</th></tr></thead>
 <tbody id="dropped"></tbody>
 </table>
-<aside>We want to be transparent. Chaining neighbouring test clips shares information across clips, banned by the FAQ. We hand-annotated every half second of the cheating videos, but the tool showed model suggestions while we labeled, which FAQ 45 does not allow, so we removed it entirely. Even-frames-only scored higher but skips frames. Stacking, flips, more epochs, higher resolution did not help. When score and rules disagreed, we chose the rules.</aside>
+<aside>Jika ditanya soal eksperimen lain: chaining antar-klip dilarang FAQ 28, anotasi kami dibuat dengan saran model yang tidak diizinkan FAQ 45, dan beberapa trik pemodelan tidak meningkatkan CV.</aside>
 </section>
 
-<section class="slide" data-t="Lessons">
-<p class="kick">Lessons</p>
-<h2>What we would tell the next team.</h2>
-<div class="fill"></div>
-<div class="cols">
-<div class="box s"><b>Watch the data before tuning the model</b><p>Thirty-two thumbnails of one video were worth more than every backbone swap. The worst class pointed straight at the label problem.</p></div>
-<div class="box s"><b>Validate the way the test is built</b><p>Folds by student, window-level labels and one fixed threshold kept CV and leaderboard moving together.</p></div>
-<div class="box s"><b>Treat the rules as a design constraint</b><p>We gave up an even-frames shortcut and dropped our own annotations. A result you can defend beats one you must explain away.</p></div>
-</div>
-<div class="fill"></div>
-<p class="sm soft">Next: models that localize when a behavior starts, and lighter backbones for real-time proctoring.</p>
-<aside>Three lessons. Look at the data before tuning the model: our biggest gain came from thumbnails, not a bigger network. Validate the way the test is built. And treat the rules as a design constraint: every number we showed is one we can defend.</aside>
-</section>
-
-<section class="slide" data-t="Thank you">
-<div class="cam" data-v="around" data-still="31" data-hud="end"></div><div class="shade"></div>
-<p class="kick">Team 3 Calon Wapres</p>
-<div class="fill"></div>
-<h1>Thank you.</h1>
-<p class="lead" style="max-width:760px">Questions welcome. Notebooks and the timing analysis are ready to open.</p>
-<div class="fill"></div>
-<p class="mono sm soft">11 notebooks · 7 models · 1 timing rule · 0.55 → <span class="slab">0.89177</span></p>
-<aside>Thank you. In one line: the training labels described the wrong seconds, we fixed that with a rule derived only from train data, and built a rule-compliant ensemble of person-centric video models on top. Happy to take questions. Press B for backup slides.</aside>
-</section>
-
-<section class="slide" data-t="Backup: is the rule allowed?" data-backup>
-<p class="kick">Backup</p>
-<h2>Is the timing rule allowed?</h2>
+<section class="slide" data-t="Cadangan: aturan waktu sah?" data-backup>
+<p class="kick">Cadangan</p>
+<h2>Apakah aturan waktu ini diizinkan?</h2>
 <div class="cols" style="--n:2">
-<div class="box"><b>Derived on train only</b><p>Pose motion, change points and held-out model errors, all from train videos (FAQ #11, #55, #71, #81). No test statistics.</p></div>
-<div class="box"><b>Labels unchanged</b><p>We decide which seconds a committee label describes; we never flip a label. This is label cleaning (FAQ #40, #57).</p></div>
-<div class="box"><b>Every video used</b><p>All 416 videos and all 8 behaviors train the model (FAQ #97). Only the 6.5–7.5 s band is not sampled.</p></div>
-<div class="box"><b>Matches how test is labeled</b><p>Test clips are labeled by the behavior visible in that second (FAQ #33, #41).</p></div>
+<div class="box"><b>Hanya dari data latih</b><p>Gerak pose, titik perubahan, dan kesalahan model pada peserta yang ditahan, semuanya dari video latih (FAQ #11, #55, #71, #81). Tanpa statistik data uji.</p></div>
+<div class="box"><b>Label tidak diubah</b><p>Kami menentukan detik mana yang dimaksud label panitia; tidak ada label yang dibalik. Ini pembersihan label (FAQ #40, #57).</p></div>
+<div class="box"><b>Semua video dipakai</b><p>416 video dan 8 perilaku tetap melatih model (FAQ #97). Hanya pita 6,5–7,5 detik yang tidak diambil.</p></div>
+<div class="box"><b>Sesuai cara data uji dilabel</b><p>Klip uji dilabel berdasarkan perilaku yang terlihat pada detik itu (FAQ #33, #41).</p></div>
 </div>
-<aside>If asked whether the timing rule is legitimate: derived from train only, never changes a label, uses every video and behavior, and matches the committee's statement that test clips are labeled by what is visible in that second.</aside>
+<aside>Jika ditanya keabsahan aturan waktu: diturunkan hanya dari data latih, tidak mengubah label, memakai semua video, dan sesuai pernyataan panitia bahwa klip uji dilabel menurut apa yang terlihat.</aside>
 </section>
 
-<section class="slide" data-t="Backup: annotations" data-backup>
-<p class="kick">Backup</p>
-<h2>Why drop your own half-second annotations?</h2>
-<p class="lead">We labeled every half second of all 208 cheating videos by hand. They scored LB 0.84 per second, 0.79 as start times.</p>
-<div class="box"><b>The review tool showed model suggestions while we labeled.</b><p>FAQ #45 does not allow that, so the annotations are not used anywhere in the final pipeline. The timing rule needs no hand labels and scored higher.</p></div>
-<aside>If asked about the annotations: we made them, they helped, but the tool displayed model suggestions during labeling, which FAQ 45 rules out. So we removed them completely.</aside>
+<section class="slide" data-t="Cadangan: anotasi" data-backup>
+<p class="kick">Cadangan</p>
+<h2>Mengapa anotasi per setengah detik buatan sendiri tidak dipakai?</h2>
+<p class="lead">Kami melabel setiap setengah detik dari 208 video curang secara manual. Skornya LB 0.84 per detik, 0.79 sebagai waktu mulai.</p>
+<div class="box"><b>Alat review menampilkan saran model saat kami melabel.</b><p>FAQ #45 tidak mengizinkan itu, jadi anotasi tidak dipakai di mana pun dalam pipeline akhir. Aturan waktu tidak butuh label manual dan skornya lebih tinggi.</p></div>
+<aside>Jika ditanya soal anotasi: kami membuatnya dan hasilnya membantu, tetapi alat review menampilkan saran model, yang dilarang FAQ 45. Maka kami menghapusnya sepenuhnya.</aside>
 </section>
 
-<section class="slide" data-t="Backup: models and rules" data-backup>
-<p class="kick">Backup</p>
-<h2>Models, weights and rule checks.</h2>
+<section class="slide" data-t="Cadangan: model dan aturan" data-backup>
+<p class="kick">Cadangan</p>
+<h2>Model, bobot, dan cek aturan.</h2>
 <table>
 <thead><tr><th>Item</th><th>Detail</th></tr></thead>
 <tbody>
-<tr><td>Pretrained weights</td><td class="soft">VideoMAE Kinetics-400 (MCG-NJU, CC-BY-NC allowed per #99.2), V-JEPA 2 ViT-L SSv2 (facebook), YOLO11-pose COCO</td></tr>
-<tr><td>Training</td><td class="soft">All classifiers fine-tuned on train only; no VLM (FAQ #26.3)</td></tr>
-<tr><td>Test inference</td><td class="soft">Each clip alone, all 30 frames as even and odd views (FAQ #66, #70, #80.1)</td></tr>
-<tr><td>Augmentation</td><td class="soft">Fixed brightness ×0.85–1.15 and contrast ±0.08, no test statistics (FAQ #103.4)</td></tr>
-<tr><td>Validation</td><td class="soft">5 folds grouped by student; CV 0.864, OOF F1 0.863 at threshold 0.45</td></tr>
-<tr><td>Compute</td><td class="soft">11 Kaggle notebooks across two team accounts for GPU quota</td></tr>
+<tr><td>Bobot pretrained</td><td class="soft">VideoMAE Kinetics-400 (MCG-NJU, CC-BY-NC diizinkan #99.2), V-JEPA 2 ViT-L SSv2 (facebook), YOLO11-pose COCO</td></tr>
+<tr><td>Pelatihan</td><td class="soft">Semua classifier di-fine-tune hanya pada data latih; tanpa VLM (FAQ #26.3)</td></tr>
+<tr><td>Inferensi uji</td><td class="soft">Setiap klip sendiri, 30 frame sebagai tampilan genap dan ganjil (FAQ #66, #70, #80.1)</td></tr>
+<tr><td>Augmentasi</td><td class="soft">Kecerahan ×0.85–1.15 dan kontras ±0.08 tetap, tanpa statistik uji (FAQ #103.4)</td></tr>
+<tr><td>Validasi</td><td class="soft">5 fold per peserta; CV 0.864, F1 OOF 0.863 pada ambang 0.45</td></tr>
+<tr><td>Komputasi</td><td class="soft">11 notebook Kaggle di dua akun tim untuk kuota GPU</td></tr>
 </tbody>
 </table>
-<aside>Reference slide for detailed questions on weights, licences, inference and validation.</aside>
+<aside>Slide rujukan untuk pertanyaan detail soal bobot, lisensi, inferensi, dan validasi.</aside>
 </section>
 
-<section class="slide" data-t="Backup: glossary" data-backup>
-<p class="kick">Backup</p>
-<h2>Terms in this talk.</h2>
+<section class="slide" data-t="Cadangan: istilah" data-backup>
+<p class="kick">Cadangan</p>
+<h2>Istilah dalam presentasi ini.</h2>
 <div class="cols" style="--n:2" id="gloss"></div>
-<aside>Glossary for non-specialist judges.</aside>
+<aside>Daftar istilah untuk juri non-spesialis.</aside>
 </section>
 
 </div></div>
 
 <div id="notes"></div>
-<div id="ov"><h3>All slides · press O or Esc to close</h3><div id="ovg"></div></div>
-<div id="help">→ / Space: step · Shift+→: next slide · O: overview · N: notes · B: backup · F: fullscreen · M: calm motion</div>
-<div id="nav"><button id="prev" aria-label="Previous">‹</button><button id="next" aria-label="Next">›</button></div>
+<div id="ov"><h3>Semua slide · tekan O atau Esc untuk menutup</h3><div id="ovg"></div></div>
+<div id="help">→ / Spasi: langkah · Shift+→: slide berikutnya · O: ikhtisar · N: catatan · B: cadangan · F: layar penuh · M: kurangi animasi</div>
+<div id="nav"><button id="prev" aria-label="Sebelumnya">‹</button><button id="next" aria-label="Berikutnya">›</button></div>
 
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const IMG={peek:'peek.jpg',around:'around.jpg'};
-const NAME={peek:['Repeated peeking','c'],around:['Looking around','n']};
+const NAME={peek:['Repeated peeking','c'],around:['Looking around','n']};const NM={c:'curang',n:'normal'};
 const pos=i=>`${(i%8)/7*100}% ${Math.floor(i/8)/3*100}%`;
 const tc=i=>{const t=i/2;return `00:00:${String(Math.floor(t)).padStart(2,'0')}.${t%1?'5':'0'}`};
-const ruleOf=(v,i)=>{const t=i/2,[n,k]=NAME[v];return t+.5<=6.5?['n','WRITING · NORMAL']:t>=7.5?[k,n.toUpperCase()+(k=='c'?' · CHEAT':' · NORMAL')]:['a','AMBIGUOUS · NOT USED']};
+const ruleOf=(v,i)=>{const t=i/2,[n,k]=NAME[v];return t+.5<=6.5?['n','MENULIS · NORMAL']:t>=7.5?[k,n.toUpperCase()+(k=='c'?' · CURANG':' · NORMAL')]:['a','AMBIGU · TIDAK DIPAKAI']};
 const calm=()=>document.body.classList.contains('calm');
 
 function setFrame(c,i){c._i=i;c.style.backgroundPosition=pos(i);const t=c.querySelector('.tcode');if(t)t.textContent=tc(i);
- const d=c.querySelector('.det');if(d){const [k,l]=ruleOf(c.dataset.v,i);d.className='det '+k;d.firstChild.textContent='TRAINING LABEL: '+l}}
+ const d=c.querySelector('.det');if(d){const [k,l]=ruleOf(c.dataset.v,i);d.className='det '+k;d.firstChild.textContent='LABEL LATIH: '+l}}
 $$('.cam').forEach(c=>{
  c.style.backgroundImage=`url(${IMG[c.dataset.v]})`;
  if(c.dataset.hud)c.insertAdjacentHTML('beforeend',`<div class="hud"><div class="corners"></div>
  <div class="tl"><span class="rec"></span><span>REC</span><span>CAM ${c.dataset.v=='peek'?'01':'02'}</span></div>
  <div class="tr"><span class="tcode">00:00:00.0</span></div>
- <div class="bl">${c.dataset.hud=='end'?'END OF CLIP':'EXAM HALL · TRAIN VIDEO'}</div>
+ <div class="bl">${c.dataset.hud=='end'?'AKHIR KLIP':'RUANG UJIAN · VIDEO LATIH'}</div>
  ${c.dataset.hud=='end'?'':'<div class="det"><span>LABEL</span></div>'}</div>`);
  const r=c.dataset.play||(c.dataset.still||'0')+'-'+(c.dataset.still||'0');
  const [a,b]=r.split('-').map(Number);c._a=a;c._b=b;setFrame(c,a);
 });
 const ticker=setInterval(()=>{if(calm())return;$$('.slide.on .cam[data-play]').forEach(c=>setFrame(c,c._i>=c._b?c._a:c._i+1))},500);
 
-const beh=[['Looking under the desk','c'],['Writing answers','n'],['Repeated peeking','c'],['Looking around','n'],['Using a smartwatch','c'],['Checking a smartwatch','n'],['Reading hidden notes','c'],['Thinking','n']];
-$('#flips').innerHTML=beh.map(([b,k])=>`<button class="flip ${k}"><b>${b}</b><span class="ans pill ${k}">${k=='c'?'Cheating':'Normal'}</span></button>`).join('');
-$$('.flip').forEach(f=>f.addEventListener('click',()=>{f.classList.add('open');$('#flipcount').textContent=$$('.flip.open').length+' of 8 revealed'}));
+const beh=[['Melihat ke bawah meja','c'],['Menulis jawaban','n'],['Mengintip berulang','c'],['Melihat sekeliling','n'],['Menggunakan jam tangan pintar','c'],['Mengecek jam tangan pintar','n'],['Membaca catatan tersembunyi','c'],['Berpikir','n']];
+$('#flips').innerHTML=beh.map(([b,k])=>`<button class="flip ${k}"><b>${b}</b><span class="ans pill ${k}">${k=='c'?'Curang':'Normal'}</span></button>`).join('');
+$$('.flip').forEach(f=>f.addEventListener('click',()=>{f.classList.add('open');$('#flipcount').textContent=$$('.flip.open').length+' dari 8 terbuka'}));
 
 function grow(root,now){root.querySelectorAll('.f').forEach(f=>{if(now){const tr=f.style.transition;f.style.transition='none';f.style.width=f.dataset.w;void f.offsetWidth;f.style.transition=tr}else{f.style.width='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.width=f.dataset.w}))}})}
-function count(el){const to=+el.dataset.count,from=+(el.dataset.from||0),dec=+(el.dataset.dec||0),fmt=v=>el.dataset.sep?Math.round(v).toLocaleString('en-US'):v.toFixed(dec);
+function count(el){const to=+el.dataset.count,from=+(el.dataset.from||0),dec=+(el.dataset.dec||0),fmt=v=>el.dataset.sep?Math.round(v).toLocaleString('id-ID'):v.toFixed(dec);
  if(calm()){el.textContent=fmt(to);return}const t0=performance.now(),D=1400;
  const tick=now=>{const p=Math.min(1,(now-t0)/D),e=1-(1-p)**3;el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 function fx(root){root.querySelectorAll('[data-count]').forEach(e=>{if(!e.closest('.s')||e.closest('.s.v'))count(e)});grow(root,calm())}
 
 const bars=(rows,max,hi)=>rows.map(([n,v,lab],i)=>`<div class="bar${hi(n,i)?' hi':''}"><span class="lbl">${n}</span><div class="t"><div class="f" data-w="${v/max*100}%" style="transition-delay:${i*90}ms">${lab||v.toFixed(2)}</div></div></div>`).join('');
-const base=[['Looking under the desk',.692],['Thinking',.614],['Reading hidden notes',.599],['Repeated peeking',.593],['Using a smartwatch',.590],['Looking around',.530],['Checking a smartwatch',.520],['Writing answers',.442]];
-$('#basebars').innerHTML=bars(base,.8,n=>n=='Writing answers');
+const base=[['Melihat ke bawah meja',.692],['Berpikir',.614],['Membaca catatan',.599],['Mengintip berulang',.593],['Memakai jam pintar',.590],['Melihat sekeliling',.530],['Mengecek jam pintar',.520],['Menulis jawaban',.442]];
+$('#basebars').innerHTML=bars(base,.8,n=>n=='Menulis jawaban');
 $$('#basebars .t').forEach(t=>t.insertAdjacentHTML('beforeend','<div class="chance" style="left:62.5%"></div>'));
-const jr=[['DINOv2 whole frame',.57],['Pose LightGBM',.628,'0.63'],['VideoMAE, video labels',.68,'≈0.68'],['VideoMAE, relabeled',.828,'0.828  (+0.15)'],['+ pose features',.841,'0.841'],['V-JEPA 2, relabeled',.859,'0.859'],['Final blend',.864,'0.864']];
-$('#journey').innerHTML=bars(jr,1,n=>n=='VideoMAE, relabeled');
+const jr=[['DINOv2 seluruh frame',.57],['Pose LightGBM',.628,'0.63'],['VideoMAE, label video',.68,'≈0.68'],['VideoMAE, relabel',.828,'0.828  (+0.15)'],['+ fitur pose',.841,'0.841'],['V-JEPA 2, relabel',.859,'0.859'],['Blend akhir',.864,'0.864']];
+$('#journey').innerHTML=bars(jr,1,n=>n=='VideoMAE, relabel');
 const ths=[[.40,.858],[.45,.863],[.50,.866],[.55,.866]];
-const drawTh=now=>{const i=+$('#th').value;$('#thf1').textContent=ths[i][1].toFixed(3);$('#thlab').innerHTML='Threshold '+ths[i][0].toFixed(2)+(i==1?' <span class="slab">our pick</span>':'');
- $('#thbars').innerHTML=bars(ths.map(([t,f])=>['Threshold '+t.toFixed(2),f,f.toFixed(3)]),1,(n,k)=>k==i);grow($('#thbars'),now)};
+const drawTh=now=>{const i=+$('#th').value;$('#thf1').textContent=ths[i][1].toFixed(3);$('#thlab').innerHTML='Ambang '+ths[i][0].toFixed(2)+(i==1?' <span class="slab">pilihan kami</span>':'');
+ $('#thbars').innerHTML=bars(ths.map(([t,f])=>['Ambang '+t.toFixed(2),f,f.toFixed(3)]),1,(n,k)=>k==i);grow($('#thbars'),now)};
 $('#th').addEventListener('input',()=>drawTh(true));drawTh(true);
 
-const lad=[['0.55','Whole-frame baseline (public)'],['0.883','Relabeled VideoMAE + pose (public)'],['0.9007','+ one V-JEPA 2 (public)'],['0.9037','Final blend, all 30 frames (public)']];
+const lad=[['0.55','Baseline seluruh frame (publik)'],['0.883','VideoMAE relabel + pose (publik)'],['0.9007','+ satu V-JEPA 2 (publik)'],['0.9037','Blend akhir, 30 frame (publik)']];
 $('#ladder').innerHTML=lad.map(([v,t])=>`<div class="s"><p style="font-size:44px;font-weight:800">${v}</p><p class="sm soft">${t}</p></div>`).join('');
-const dr=[['Chaining neighbouring test clips','LB 0.705','Shares information across clips, banned by FAQ #28'],['Team-made per-second annotations','LB 0.84','Made with model suggestions on screen, not allowed by FAQ #45'],['Annotated behavior start times','LB 0.79','Same annotation issue, and weaker than the timing rule'],['Even-frames-only inference','LB 0.905','Skips half the frames, FAQ #66 and #70'],['Stacking, logit averaging','no gain','Plain probability averaging was as good and steadier'],['Head-yaw features, flips, 6 epochs, 320 px','no gain','Did not beat the baseline recipe in CV']];
+const dr=[['Menyambung klip uji yang berdekatan','LB 0.705','Berbagi informasi antar-klip, dilarang FAQ #28'],['Anotasi per detik buatan tim','LB 0.84','Dibuat dengan saran model di layar, tidak diizinkan FAQ #45'],['Anotasi waktu mulai perilaku','LB 0.79','Masalah anotasi yang sama, dan lebih lemah dari aturan waktu'],['Inferensi frame genap saja','LB 0.905','Melewatkan separuh frame, FAQ #66 dan #70'],['Stacking, rata-rata logit','tidak naik','Rata-rata peluang biasa sama baik dan lebih stabil'],['Fitur arah kepala, flip, 6 epoch, 320 px','tidak naik','Tidak mengalahkan resep dasar di CV']];
 $('#dropped').innerHTML=dr.map(r=>`<tr class="s">${r.map((c,i)=>`<td${i?' class="soft"':''}>${c}</td>`).join('')}</tr>`).join('');
-const gl=[['F1-macro','Average of the F1 score for normal and for cheat, so both classes count equally.'],['OOF','Out-of-fold: predictions on students the model did not train on.'],['GroupKFold by student','Cross-validation where each fold holds out whole students.'],['VideoMAE','A video transformer pretrained by masking and rebuilding video patches.'],['V-JEPA 2','Meta’s video transformer pretrained to predict hidden parts in feature space.'],['YOLO11-pose','A fast detector that finds people and 17 body keypoints.']];
+const gl=[['F1-macro','Rata-rata skor F1 untuk kelas normal dan curang, sehingga kedua kelas sama penting.'],['OOF','Out-of-fold: prediksi pada peserta yang tidak dipakai untuk melatih model.'],['GroupKFold per peserta','Validasi silang yang setiap fold-nya menahan peserta secara utuh.'],['VideoMAE','Video transformer yang di-pretrain dengan menutup lalu merekonstruksi patch video.'],['V-JEPA 2','Video transformer dari Meta yang di-pretrain untuk memprediksi bagian tersembunyi di ruang fitur.'],['YOLO11-pose','Detektor cepat yang menemukan orang dan 17 titik tubuhnya.']];
 $('#gloss').innerHTML=gl.map(([a,b])=>`<div class="box" style="padding:18px 26px"><b>${a}</b><p>${b}</p></div>`).join('');
 
 const X=t=>t/16*100;
@@ -611,19 +607,19 @@ $('#boxplot').innerHTML=`<div style="position:absolute;top:0;bottom:0;left:${X(6
 <div style="position:absolute;top:40px;height:40px;left:${X(11.49)}%;border-left:4px solid var(--ink)"></div>
 <div style="position:absolute;top:30px;height:60px;left:${X(7.53)}%;width:${X(9.13)-X(7.53)}%;background:var(--y);border-radius:6px"></div>
 <div style="position:absolute;top:24px;height:72px;left:${X(8.07)}%;border-left:5px solid #101418"></div>
-<div style="position:absolute;top:96px;left:${X(8.07)}%;transform:translateX(-50%);font:700 18px var(--mono)">8.1 s</div>`;
-$('#bpticks').innerHTML=[0,2,4,6,8,10,12,14,16].map(t=>`<span style="left:${Math.min(97,Math.max(1.5,X(t)))}%">${t} s</span>`).join('');
+<div style="position:absolute;top:96px;left:${X(8.07)}%;transform:translateX(-50%);font:700 18px var(--mono)">8,1 d</div>`;
+$('#bpticks').innerHTML=[0,2,4,6,8,10,12,14,16].map(t=>`<span style="left:${Math.min(97,Math.max(1.5,X(t)))}%">${t} d</span>`).join('');
 
 let vid='peek',playing=null;
 const scam=$('#scam');
 const drawScrub=()=>{const i=+$('#scrub').value,t=i/2;scam.dataset.v=vid;scam.style.backgroundImage=`url(${IMG[vid]})`;setFrame(scam,i);
  $('#shead').style.left=`calc(${(t+.25)/16*100}% - 2px)`;
- $('#tread').textContent=`${t.toFixed(1)} s – ${(t+.5).toFixed(1)} s`;
- const [n,k]=NAME[vid],w=k=='c'?'cheat':'normal';
- $('#tlabel').innerHTML=`Original label: <b>${n}</b> (${w}) for the whole video.<br>Our training label: `+(t+.5<=6.5?'<span class="pill n">Writing answers · normal</span>':t>=7.5?`<span class="pill ${k}">${n} · ${w}</span>`:'<b>not used</b> (ambiguous band)');
- $('#strack').innerHTML=`<div style="width:40.6%;background:var(--normal)">Writing · normal</div><div class="hatch" style="width:6.3%"></div><div style="flex:1;background:${k=='c'?'var(--cheat)':'var(--normal)'}">${n} · ${w}</div>`};
-const stopPlay=()=>{clearInterval(playing);playing=null;$('#splay').textContent='▶ Play'};
-$('#splay').addEventListener('click',()=>{if(playing)return stopPlay();const s=$('#scrub');if(+s.value>=31)s.value=0;$('#splay').textContent='❚❚ Pause';
+ $('#tread').textContent=`${t.toFixed(1)} d – ${(t+.5).toFixed(1)} d`;
+ const [n,k]=NAME[vid],w=NM[k];
+ $('#tlabel').innerHTML=`Label asli: <b>${n}</b> (${w}) untuk seluruh video.<br>Label latih kami: `+(t+.5<=6.5?'<span class="pill n">Menulis jawaban · normal</span>':t>=7.5?`<span class="pill ${k}">${n} · ${w}</span>`:'<b>tidak dipakai</b> (pita ambigu)');
+ $('#strack').innerHTML=`<div style="width:40.6%;background:var(--normal)">Menulis · normal</div><div class="hatch" style="width:6.3%"></div><div style="flex:1;background:${k=='c'?'var(--cheat)':'var(--normal)'}">${n} · ${w}</div>`};
+const stopPlay=()=>{clearInterval(playing);playing=null;$('#splay').textContent='▶ Putar'};
+$('#splay').addEventListener('click',()=>{if(playing)return stopPlay();const s=$('#scrub');if(+s.value>=31)s.value=0;$('#splay').textContent='❚❚ Jeda';
  playing=setInterval(()=>{if(+s.value>=31)return stopPlay();s.value=+s.value+1;drawScrub()},500)});
 $('#scrub').addEventListener('input',()=>{stopPlay();drawScrub()});
 $$('[data-vid]').forEach(b=>b.addEventListener('click',()=>{vid=b.dataset.vid;$$('[data-vid]').forEach(x=>x.classList.toggle('on',x==b));drawScrub()}));
@@ -636,7 +632,7 @@ const fv=m=>{$$('#frames div').forEach((d,k)=>{const ev=k%2==0;d.className=(m=='
 $$('[data-fv]').forEach(b=>b.addEventListener('click',()=>fv(b.dataset.fv)));fv('b');
 
 const slides=$$('.slide'),firstBackup=slides.findIndex(s=>s.hasAttribute('data-backup'));
-slides.forEach((s,i)=>s.insertAdjacentHTML('beforeend',`<div class="foot"><span>DATA SLAYER 4.0 · TEAM 3 CALON WAPRES</span><span>${s.hasAttribute('data-backup')?'BACKUP '+(i-firstBackup+1):String(i+1).padStart(2,'0')+' / '+firstBackup}</span></div>`));
+slides.forEach((s,i)=>s.insertAdjacentHTML('beforeend',`<div class="foot"><span>DATA SLAYER 4.0 · TIM 3 CALON WAPRES</span><span>${s.hasAttribute('data-backup')?'CADANGAN '+(i-firstBackup+1):String(i+1).padStart(2,'0')+' / '+firstBackup}</span></div>`));
 let cur=-1,st=0;
 const steps=()=>[...slides[cur].querySelectorAll('.s')];
 const reveal=e=>{e.classList.add('v');if(e.matches('[data-count]'))count(e);e.querySelectorAll('[data-count]').forEach(count)};
@@ -649,7 +645,7 @@ const show=(i,atEnd)=>{i=Math.max(0,Math.min(slides.length-1,i));if(playing)stop
  if(location.hash!=='#'+(cur+1))history.replaceState(null,'','#'+(cur+1));renderOv()};
 const step=d=>{const ss=steps();if(d>0){if(st<ss.length){reveal(ss[st]);st++}else show(cur+1)}else{if(st>0){st--;ss[st].classList.remove('v')}else show(cur-1,true)}};
 $$('[data-vote]').forEach(b=>b.addEventListener('click',()=>{$$('[data-vote]').forEach(x=>x.classList.toggle('on',x==b));if(st==0)step(1)}));
-const renderOv=()=>{$('#ovg').innerHTML=slides.map((s,i)=>`<button data-go="${i}" class="${i==cur?'cur':''}"><b>${s.hasAttribute('data-backup')?'BACKUP':String(i+1).padStart(2,'0')}</b>${s.dataset.t}</button>`).join('')};
+const renderOv=()=>{$('#ovg').innerHTML=slides.map((s,i)=>`<button data-go="${i}" class="${i==cur?'cur':''}"><b>${s.hasAttribute('data-backup')?'CADANGAN':String(i+1).padStart(2,'0')}</b>${s.dataset.t}</button>`).join('')};
 $('#ovg').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){show(+b.dataset.go);$('#ov').classList.remove('on')}});
 $('#prev').addEventListener('click',()=>step(-1));$('#next').addEventListener('click',()=>step(1));
 document.addEventListener('keydown',e=>{
