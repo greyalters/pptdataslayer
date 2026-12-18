@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Slayer 4.0 final presentation</title>
+<meta name="claude:search" content="A cinematic, keyboard-driven web presentation about detecting cheating in one-second exam video clips, styled like a dark security-camera feed with a REC overlay and the exam video playing as a flipbook. The presenter steps through four acts; the audience can vote in a cheat-or-normal quiz, play and scrub a training video's timeline, flip behavior cards and move a threshold slider. Includes an overview grid, speaker notes and backup Q&A slides.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#07090b;--panel:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--ink:#eef1f4;--soft:#9aa5b1;--y:#ffd84a;--cheat:#ff7a45;--normal:#5b9bff;--mono:'JetBrains Mono','Courier New',monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:24px/1.45 Manrope,Arial,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+#view{position:fixed;inset:0;overflow:hidden}
+#stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform-origin:center}
+.slide{position:absolute;inset:0;padding:84px 100px 110px;display:none;flex-direction:column;gap:28px;overflow:hidden;background:var(--bg)}
+.slide.on{display:flex;animation:enter .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes enter{from{opacity:0;transform:scale(1.035);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.slide aside{display:none}
+.slide>*:not(.cam):not(.shade):not(.foot){position:relative;z-index:2}
+h1,h2{margin:0;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+h1{font-size:104px}h2{font-size:58px;max-width:1300px}
+p{margin:0}
+.lead{font-size:28px;color:var(--soft);max-width:1100px}
+.soft{color:var(--soft)}.sm{font-size:20px}.mono{font-family:var(--mono)}
+.kick{font-family:var(--mono);font-size:20px;color:var(--y);letter-spacing:.04em}
+.fill{flex:1}
+.row{display:flex;gap:28px;align-items:stretch}
+.cols{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:24px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 30px;display:flex;flex-direction:column;gap:10px}
+.box b{font-size:26px}.box p{font-size:20px;color:var(--soft)}
+.big{font-size:64px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.y{color:var(--y)}
+.slab{background:var(--y);color:#101418;display:inline-block;padding:2px 16px;border-radius:6px}
+.pill{display:inline-block;font-size:18px;font-weight:700;padding:3px 14px;border-radius:999px;color:#101418;align-self:flex-start}
+.pill.c{background:var(--cheat)}.pill.n{background:var(--normal)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 22px;min-height:48px;font-weight:700}
+.btn.on{background:var(--y);color:#101418;border-color:var(--y)}
+.s{opacity:0;transform:translateY(18px);transition:opacity .5s,transform .5s}
+.s.v{opacity:1;transform:none}
+.foot{position:absolute;left:100px;right:100px;bottom:40px;display:flex;justify-content:space-between;font:16px var(--mono);color:var(--soft);z-index:3}
+
+/* camera feed */
+.cam{position:absolute;inset:0;background-repeat:no-repeat;background-size:800% 400%;filter:grayscale(.85) contrast(1.15) brightness(.55);z-index:0}
+.cam.win{position:relative;inset:auto;filter:grayscale(.55) contrast(1.1) brightness(.85);border-radius:14px;aspect-ratio:16/9;overflow:hidden;z-index:1}
+.cam::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 2px,transparent 2px 4px);pointer-events:none}
+.cam::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75));pointer-events:none}
+.shade{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(7,9,11,.95) 0%,rgba(7,9,11,.75) 45%,rgba(7,9,11,.2) 100%)}
+.shade.full{background:rgba(7,9,11,.7)}
+.hud{position:absolute;inset:0;z-index:2;pointer-events:none;font-family:var(--mono);font-size:18px;color:#e8edf2}
+.hud .tl,.hud .tr,.hud .bl{position:absolute;display:flex;gap:10px;align-items:center;text-shadow:0 1px 3px #000}
+.hud .tl{left:28px;top:24px}.hud .tr{right:28px;top:24px}.hud .bl{left:28px;bottom:22px}
+.rec{width:14px;height:14px;border-radius:50%;background:#ff3b3b;animation:blink 1.6s steps(1) infinite}
+@keyframes blink{50%{opacity:.15}}
+.det{position:absolute;left:33%;top:12%;width:34%;height:72%;border:3px solid #e8edf2;border-radius:4px;transition:border-color .3s}
+.det span{position:absolute;left:-3px;top:-32px;background:#e8edf2;color:#101418;font-weight:700;padding:2px 10px;font-size:15px;white-space:nowrap;transition:background .3s}
+.det.c{border-color:var(--cheat)}.det.c span{background:var(--cheat)}
+.det.n{border-color:var(--normal)}.det.n span{background:var(--normal)}
+.det.a{border-color:#9aa5b1;border-style:dashed}.det.a span{background:#9aa5b1}
+.corners{position:absolute;inset:14px;pointer-events:none;opacity:.55;background:linear-gradient(#fff,#fff) 0 0/40px 2px,linear-gradient(#fff,#fff) 0 0/2px 40px,linear-gradient(#fff,#fff) 100% 0/40px 2px,linear-gradient(#fff,#fff) 100% 0/2px 40px,linear-gradient(#fff,#fff) 0 100%/40px 2px,linear-gradient(#fff,#fff) 0 100%/2px 40px,linear-gradient(#fff,#fff) 100% 100%/40px 2px,linear-gradient(#fff,#fff) 100% 100%/2px 40px;background-repeat:no-repeat}
+#grain{position:fixed;inset:-50%;z-index:8;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,3%)}80%{transform:translate(3%,1%)}}
+
+/* act cards */
+.act{justify-content:flex-end;padding-bottom:150px}
+.act .num{font:700 22px var(--mono);color:var(--y);letter-spacing:.2em}
+.act h1{font-size:112px;max-width:1300px}
+
+/* bars */
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:300px 1fr;align-items:center;gap:18px;font-size:21px}
+.bar .t{position:relative;height:36px}
+.bar .f{height:100%;width:0;background:rgba(255,255,255,.18);border-radius:0 6px 6px 0;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;font-weight:700;font-size:19px;white-space:nowrap;transition:width 1.1s cubic-bezier(.2,.7,.2,1)}
+.bar.hi .f{background:var(--y);color:#101418}
+.bar .lbl{text-align:right}
+.chance{position:absolute;top:-6px;bottom:-6px;border-left:2px dashed var(--soft)}
+
+/* flip cards */
+.flip{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:22px 24px;min-height:150px;display:flex;flex-direction:column;gap:12px;text-align:left;transition:transform .6s,border-color .3s}
+.flip .ans{opacity:0;transition:opacity .3s .25s}
+.flip.open{transform:rotateX(360deg)}
+.flip.open .ans{opacity:1}
+.flip.open.c{border-color:var(--cheat)}.flip.open.n{border-color:var(--normal)}
+
+/* timelines */
+.track{position:relative;height:56px;border-radius:10px;overflow:hidden;display:flex}
+.track div{display:flex;align-items:center;padding:0 16px;font-weight:700;font-size:19px;color:#101418;white-space:nowrap;overflow:hidden}
+.hatch{background:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 8px,transparent 8px 16px)}
+.ticks{position:relative;height:28px;font:17px var(--mono);color:var(--soft)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.head{position:absolute;top:-8px;bottom:-8px;width:4px;background:#fff;box-shadow:0 0 12px #fff;transition:left .12s linear;z-index:3}
+input[type=range]{width:100%;height:44px;accent-color:#ffd84a}
+.read{font-size:26px;font-weight:700}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:230px 60px 260px 60px minmax(0,1fr) 60px 270px;align-items:center;gap:8px}
+.flow{height:4px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--y) 0 10px,transparent 10px 22px);background-size:44px 4px;animation:flow 1s linear infinite}
+@keyframes flow{to{background-position:44px 0}}
+.decide{background:var(--y);color:#101418;border-color:var(--y)}.decide p{color:#3a3a2a}
+
+/* frames */
+.fr{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:6px}
+.fr div{height:70px;border-radius:6px;background:rgba(255,255,255,.12);transition:background .25s,transform .25s}
+.fr div.e{background:var(--normal)}.fr div.o{background:var(--cheat)}
+.fr div.pulse{transform:scaleY(1.25)}
+
+table{border-collapse:collapse;width:100%;font-size:21px}
+th{text-align:left;color:var(--soft);font-weight:600;padding:12px 16px;border-bottom:1px solid var(--line)}
+td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+.tag{font:700 17px var(--mono);color:var(--y)}
+
+/* chrome */
+#bar{position:fixed;left:0;top:0;height:3px;background:var(--y);transition:width .4s;z-index:9}
+#nav{position:fixed;right:14px;bottom:12px;display:flex;gap:8px;z-index:9;opacity:.4;transition:opacity .3s}
+#nav:hover,#nav:focus-within{opacity:1}
+#nav button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:rgba(7,9,11,.7);font-size:20px}
+#help{position:fixed;left:14px;top:12px;font:13px var(--mono);color:var(--soft);z-index:9;background:rgba(7,9,11,.85);padding:6px 10px;border-radius:8px;transition:opacity 1s}
+#help.gone{opacity:0;pointer-events:none}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:#101418;border-top:3px solid var(--y);padding:16px 24px 70px;font-size:16px;line-height:1.55;display:none;z-index:9}
+#notes.on{display:block}
+#ov{position:fixed;inset:0;background:rgba(7,9,11,.96);z-index:10;display:none;overflow:auto;padding:28px}
+#ov.on{display:block}
+#ovg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;max-width:1240px;margin:0 auto}
+#ov button{background:var(--panel);border:1px solid var(--line);border-radius:12px;text-align:left;padding:14px;min-height:96px;font-size:15px}
+#ov button b{display:block;font:13px var(--mono);color:var(--soft);margin-bottom:4px}
+#ov button.cur{border-color:var(--y)}
+#ov h3{max-width:1240px;margin:0 auto 14px;font-size:18px}
+
+.calm .slide.on{animation:none}
+.calm .s{transition:none;transform:none}
+.calm .bar .f{transition:none}
+.calm #grain,.calm .flow,.calm .rec{animation:none}
+</style>
+</head>
+<body>
+<div id="grain"></div>
+<div id="bar"></div>
+<div id="view"><div id="stage">
+
+<section class="slide" data-t="Cover">
+<div class="cam" data-v="peek" data-play="0-31" data-hud="1"></div><div class="shade"></div>
+<p class="kick">Data Slayer 4.0 · Grand final · Team 3 Calon Wapres</p>
+<div class="fill"></div>
+<h1 style="max-width:1000px">Catching the second that matters</h1>
+<p class="lead" style="max-width:760px">Spotting cheating in one-second exam clips, with person-centric video transformers and a timing insight hidden in the training data.</p>
+<div class="fill"></div>
+<p class="mono sm soft">Public LB F1-macro <span class="slab" style="font-weight:800">0.9037</span></p>
+<aside>Good morning. We are Team 3 Calon Wapres. Behind me is a training video, playing in real time. Watch the student. Our task was to decide, from a single second of video like this, whether a student is cheating. In the next fifteen minutes we will show how one observation about timing moved our score from 0.55 to 0.90, and why every step of our pipeline is within the rules.</aside>
+</section>
+
+<section class="slide act" data-t="Act I: The problem">
+<div class="cam" data-v="around" data-play="0-31" data-hud="1"></div><div class="shade full"></div>
+<p class="num">ACT I</p>
+<h1>A single second is all we get.</h1>
+<aside>Act one: the problem.</aside>
+</section>
+
+<section class="slide" data-t="Is this cheating?">
+<p class="kick">Live test for the room</p>
+<h2>Is this student cheating?</h2>
+<div class="row" style="gap:40px;align-items:center;flex:1">
+<div class="cam win" data-v="peek" data-play="0-7" data-hud="1" style="width:760px"></div>
+<div style="display:flex;flex-direction:column;gap:22px;flex:1">
+<p class="lead" style="font-size:26px">Four seconds of a training video, looping. Raise a hand, then vote.</p>
+<div class="row" style="gap:16px"><button class="btn" data-vote="n">Normal</button><button class="btn" data-vote="c">Cheating</button></div>
+<div class="s" style="display:flex;flex-direction:column;gap:14px">
+<p class="read">Official label: <span class="slab">cheating</span></p>
+<p class="soft sm">The video is “Repeated peeking”. The peeking only starts at 7.5 s:</p>
+<div class="cam win" data-v="peek" data-play="15-31" data-hud="1" style="width:440px"></div>
+</div>
+</div>
+</div>
+<aside>Let us start with a test. This loop is the first four seconds of a training video. Hands up: normal, or cheating? Most people say normal. Click. The official label is cheating, because the video is called Repeated Peeking. The peeking only starts about seven and a half seconds in, as the small clip shows. Remember this: it is the key to our whole solution.</aside>
+</section>
+
+<section class="slide" data-t="The task">
+<p class="kick">The task</p>
+<h2>One second of video, one decision.</h2>
+<div class="fill"></div>
+<div class="cols" style="--n:4">
+<div class="box s"><span class="big y" data-count="30">30</span><b>frames per clip</b><p>One second, cut from anywhere in a longer exam video.</p></div>
+<div class="box s"><span class="big y">0 / 1</span><b>normal or cheat</b><p>The label follows what is visible in that second.</p></div>
+<div class="box s"><span class="big y" data-count="1515" data-sep="1">1,515</span><b>test clips</b><p>From students never seen in training, each judged alone.</p></div>
+<div class="box s"><span class="big y">F1</span><b>macro-averaged</b><p>A missed cheater and a false accusation cost the same.</p></div>
+</div>
+<div class="fill"></div>
+<p class="sm soft">House rules that shaped every choice: no test data in training, no pseudo-labels, nothing shared across test clips, no vision-language models.</p>
+<aside>Each test item is a one-second clip of thirty frames; we answer zero for normal or one for cheating. Scoring is F1-macro, so false accusations hurt as much as missed cheaters. Test clips come from different students, so the model must generalize across people. Every clip is predicted on its own, nothing from test enters training, and no vision-language models.</aside>
+</section>
+
+<section class="slide" data-t="Eight behaviors">
+<p class="kick">The data · 416 videos · 26 students · 2 cameras</p>
+<h2>Cheat or normal? Tap to check your guess.</h2>
+<div class="fill"></div>
+<div class="cols" style="--n:4" id="flips"></div>
+<p class="sm soft mono" id="flipcount">0 of 8 revealed</p>
+<div class="fill"></div>
+<aside>Training data: 26 students, front and side camera, eight behaviors, 52 videos each. Let us play. Looking around is normal, repeated peeking is cheating. Checking a smartwatch is normal, using it is cheating. The classes come in near-twin pairs, often a few degrees of head rotation apart. We trained on these eight behaviors as helper labels and summed the four cheating probabilities.</aside>
+</section>
+
+<section class="slide" data-t="First attempt">
+<p class="kick">First attempt</p>
+<h2>The first model watched the classroom, not the student.</h2>
+<div class="row" style="gap:60px;align-items:center;flex:1">
+<div style="width:520px;display:flex;flex-direction:column;gap:22px">
+<p><span class="big" data-count="0.55" data-dec="2">0.55</span> <span class="soft">public LB</span></p>
+<p class="soft">Whole-frame DINOv2 embeddings, pooled over time, then logistic regression. The background is the same in every class; the signal is a small turn of the head.</p>
+<p class="s"><b class="y">The clue:</b> writing answers, the most ordinary behavior, was the one it got most wrong.</p>
+</div>
+<div class="bars" style="flex:1" id="basebars"></div>
+</div>
+<p class="sm soft">Accuracy per behavior on held-out students. Dashed line: chance, 0.50.</p>
+<aside>Our first baseline used DINOv2 embeddings of the whole frame with a logistic regression, validated by holding out entire students. 0.57 in cross-validation, 0.55 on the leaderboard. Two lessons: whole-frame features drown the signal, so we needed person crops. And writing answers was the only behavior below chance. Chasing that anomaly led to our breakthrough.</aside>
+</section>
+
+<section class="slide act" data-t="Act II: The discovery">
+<div class="cam" data-v="peek" data-play="10-20" data-hud="1"></div><div class="shade full"></div>
+<p class="num">ACT II</p>
+<h1>The labels were right, about the wrong seconds.</h1>
+<aside>Act two: the discovery.</aside>
+</section>
+
+<section class="slide" data-t="The discovery">
+<p class="kick">Press play, or drag</p>
+<h2>The label lies for the first seven seconds.</h2>
+<div class="row" style="gap:40px;flex:1;align-items:flex-start">
+<div style="width:900px;display:flex;flex-direction:column;gap:16px">
+<div class="cam win" id="scam" data-v="peek" data-still="0" data-hud="1" style="width:900px"></div>
+<div style="position:relative"><div class="track" id="strack"></div><div class="head" id="shead"></div></div>
+<div class="ticks"><span style="left:1.5%">0 s</span><span style="left:40.6%">6.5</span><span style="left:46.9%">7.5</span><span style="left:97%">16 s</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;flex:1">
+<button class="btn on" id="splay" style="align-self:flex-start">▶ Play</button>
+<input type="range" id="scrub" min="0" max="31" value="0" aria-label="Time in the video, in half seconds">
+<div style="display:flex;flex-direction:column;gap:10px"><button class="btn on" data-vid="peek">Repeated peeking</button><button class="btn" data-vid="around">Looking around</button></div>
+<p class="read mono" id="tread"></p>
+<p class="soft sm" id="tlabel"></p>
+</div>
+</div>
+<aside>Here is why writing confused the model. Press play. For the first seven seconds the student is just writing, yet the label says cheating for the whole video. At 7.5 seconds the peeking starts, and our training label switches. Switch to Looking around: same pattern, and there the behavior is normal. We found this in every behavior. Roughly half our cheating training windows showed writing; we were teaching the model that writing is cheating.</aside>
+</section>
+
+<section class="slide" data-t="Evidence">
+<p class="kick">Proved on train data only</p>
+<h2>Three signals agree on second eight.</h2>
+<div class="cols">
+<div class="box s"><span class="tag">BODY MOTION</span><b>Flat, then a jump</b><p>Nose and wrist motion from YOLO11-pose is flat for about 7 s, then rises sharply.</p></div>
+<div class="box s"><span class="tag">CHANGE POINT</span><b>Median onset 8.1 s</b><p>Half of all videos switch between 7.5 s and 9.1 s.</p></div>
+<div class="box s"><span class="tag">MODEL ERRORS</span><b>Wrong early, right late</b><p>A model trained on video labels fails before second 8 on held-out students.</p></div>
+</div>
+<div class="fill"></div>
+<div id="boxplot" style="position:relative;height:120px"></div>
+<div class="ticks" id="bpticks"></div>
+<p class="sm soft">Per-video change point in body motion, 416 train videos. Box: middle 50%. Whiskers: 10th to 90th percentile. Grey band: the window we leave out.</p>
+<aside>Any labeling rule must come from train data only, so a separate notebook gathers three independent pieces of evidence. Body motion is flat for seven seconds, then jumps. The per-video change point has a median of 8.1 seconds, the middle half between 7.5 and 9.1. And a model trained on video labels is wrong before second eight and right after. All three point to the same place.</aside>
+</section>
+
+<section class="slide" data-t="Timing rule">
+<p class="kick">Key innovation</p>
+<h2>One timing rule cleans every training window.</h2>
+<div class="fill"></div>
+<div class="track" style="height:80px"><div style="width:40.6%;background:var(--normal)">Writing answers · normal</div><div class="hatch" style="width:6.3%"></div><div style="flex:1;background:var(--y)">The video’s own behavior</div></div>
+<div class="ticks"><span style="left:1.5%">0 s</span><span style="left:40.6%">6.5 s</span><span style="left:46.9%">7.5 s</span><span style="left:97%">16 s</span></div>
+<div class="fill"></div>
+<div class="cols">
+<div class="s"><p class="big soft">0.67</p><p class="soft sm">VideoMAE, raw video labels (0.66–0.69)</p></div>
+<div class="s"><p class="big y" data-count="0.828" data-dec="3" data-from="0.67">0.828</p><p class="soft sm">Same VideoMAE, relabeled windows</p></div>
+<div class="s"><p class="sm soft">Committee labels untouched. Every video and behavior is used; only the ambiguous 1 s band is not sampled (FAQ #40, #57, #97).</p></div>
+</div>
+<aside>The rule: a window ending before 6.5 seconds is writing, normal. A window starting after 7.5 seconds gets the video's own behavior. The ambiguous second in between is skipped. We never change the committee's labels; we only decide which part of each video a label describes. The same VideoMAE went from about 0.67 to 0.83, with no other change.</aside>
+</section>
+
+<section class="slide act" data-t="Act III: The system">
+<div class="cam" data-v="around" data-play="14-31" data-hud="1"></div><div class="shade full"></div>
+<p class="num">ACT III</p>
+<h1>Then we built the watcher.</h1>
+<aside>Act three: the system.</aside>
+</section>
+
+<section class="slide" data-t="Evolution">
+<p class="kick">Approach evolution · CV F1-macro, 5 folds by student</p>
+<h2>Fixing the labels beat every new model.</h2>
+<div class="bars" id="journey" style="flex:1;justify-content:center;gap:14px"></div>
+<aside>Our journey, measured the same way throughout. Whole-frame DINOv2 0.57. Pose LightGBM 0.63. VideoMAE on person crops with original labels about 0.68. Then relabeling: the same model jumps to 0.83, the biggest step by far. Adding pose 0.84, V-JEPA 2 0.86, final blend 0.864. Fixing labels was worth more than every architecture change combined.</aside>
+</section>
+
+<section class="slide" data-t="Final system">
+<p class="kick">The final system</p>
+<h2>Seven models, one view of the student.</h2>
+<div class="fill"></div>
+<div class="pipe">
+<div class="box s"><span class="tag">INPUT</span><b>Test clip</b><p>30 frames, judged alone</p></div>
+<div class="flow s"></div>
+<div class="box s"><span class="tag">PERCEPTION</span><b>YOLO11-pose</b><p>Person box and 17 keypoints per frame</p></div>
+<div class="flow s"></div>
+<div style="display:flex;flex-direction:column;gap:12px" class="s">
+<div class="box" style="padding:16px 24px;border-color:var(--y)"><b>3 × V-JEPA 2 ViT-L</b><p>SSv2 weights · person crop, 2 seeds · upper-body crop</p></div>
+<div class="box" style="padding:16px 24px"><b>3 × VideoMAE</b><p>Base person · Base upper · Large</p></div>
+<div class="box" style="padding:16px 24px"><b>Pose LightGBM</b><p>Keypoint motion features</p></div>
+</div>
+<div class="flow s"></div>
+<div class="box decide s"><span class="tag" style="color:#101418">DECISION</span><b>Cheat if p ≥ 0.45</b><p>One fixed cut per clip</p></div>
+</div>
+<div class="fill"></div>
+<p class="box s mono" style="font-size:22px;display:block">p = 0.7 × (0.65 × mean V-JEPA 2 + 0.35 × mean VideoMAE) + 0.3 × pose</p>
+<p class="sm soft">Video models predict all 8 behaviors; the cheat probability is the sum of the 4 cheating classes.</p>
+<aside>Each clip goes through YOLO11-pose to find the student. Six fine-tuned video transformers score the crop: three V-JEPA 2 large models, our strongest, and three VideoMAE models for diversity. A LightGBM on pose motion adds a cheap, very different signal. The blend favors V-JEPA 2, and we call it cheating at 0.45. All pretrained weights are public and allowed; every classifier was trained only on train.</aside>
+</section>
+
+<section class="slide" data-t="All 30 frames">
+<p class="kick">Inference detail</p>
+<h2>Every frame counts, at the frame rate training saw.</h2>
+<p class="lead">Models were trained at 15 fps. Each test clip is read as two 15 fps views, then averaged inside the clip.</p>
+<div class="fill"></div>
+<div class="fr" id="frames"></div>
+<div class="row" style="gap:12px"><button class="btn" data-fv="e">Even view</button><button class="btn" data-fv="o">Odd view</button><button class="btn on" data-fv="b">Both, averaged</button></div>
+<div class="fill"></div>
+<p class="s soft">Even frames alone scored <b class="y">0.905</b> but skip half the clip (FAQ #66, #70). We submitted the compliant <b class="y">0.9037</b>.</p>
+<aside>Our models were trained at 15 frames per second, but test clips have 30. Taking every second frame scored 0.905, but the FAQ requires all 30. So each model scores even and odd frames as two 15-fps views of the same second, averaged within the clip. Every frame used, frame rates match training, nothing shared between clips.</aside>
+</section>
+
+<section class="slide" data-t="Threshold">
+<p class="kick">Robustness check · drag the slider</p>
+<h2>The threshold sits on a plateau, not a spike.</h2>
+<div class="row" style="gap:70px;flex:1;align-items:center">
+<div style="width:560px;display:flex;flex-direction:column;gap:18px">
+<p class="soft">Out-of-fold F1 of the exact final blend</p>
+<p class="big y" id="thf1" style="font-size:120px"></p>
+<p class="read" id="thlab"></p>
+<input type="range" id="th" min="0" max="3" value="1" aria-label="Threshold">
+<p class="sm soft">Picked on the public LB (allowed by FAQ #85, #95), confirmed on train validation.</p>
+</div>
+<div class="bars" id="thbars" style="flex:1"></div>
+</div>
+<aside>Tuning a threshold on a public leaderboard invites the question: did you overfit? We checked the exact blend on out-of-fold train predictions. Move the slider: between 0.40 and 0.55 F1 changes by under one point. 0.45 sits on that plateau, so it should hold on the private leaderboard. One fixed cut per clip, never a top-percentage rule.</aside>
+</section>
+
+<section class="slide act" data-t="Act IV: The verdict">
+<div class="cam" data-v="peek" data-play="16-31" data-hud="1"></div><div class="shade full"></div>
+<p class="num">ACT IV</p>
+<h1>The verdict.</h1>
+<aside>Act four: the verdict.</aside>
+</section>
+
+<section class="slide" data-t="Result">
+<div class="cam" data-v="peek" data-play="15-31" data-hud="1"></div><div class="shade full" style="background:rgba(7,9,11,.85)"></div>
+<p class="kick">Public leaderboard · F1-macro · fully rule-compliant</p>
+<div class="fill"></div>
+<p style="font-size:240px;font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--y);font-variant-numeric:tabular-nums" data-count="0.9037" data-dec="4" data-from="0.55">0.9037</p>
+<div class="fill"></div>
+<div class="cols" style="--n:4;border-top:1px solid var(--line);padding-top:24px" id="ladder"></div>
+<aside>The result: 0.9037 F1-macro on the public leaderboard, counting up from where we started at 0.55. The compliant milestones: relabeled VideoMAE and pose at 0.883, one V-JEPA 2 at 0.9007, and the final three-model V-JEPA 2 blend with full 30-frame inference at 0.9037.</aside>
+</section>
+
+<section class="slide" data-t="Dropped">
+<p class="kick">What we left on the floor</p>
+<h2>Good ideas we left out, and why.</h2>
+<table>
+<thead><tr><th>Idea</th><th>Score</th><th>Why it is not in the final</th></tr></thead>
+<tbody id="dropped"></tbody>
+</table>
+<aside>We want to be transparent. Chaining neighbouring test clips shares information across clips, banned by the FAQ. We hand-annotated every half second of the cheating videos, but the tool showed model suggestions while we labeled, which FAQ 45 does not allow, so we removed it entirely. Even-frames-only scored higher but skips frames. Stacking, flips, more epochs, higher resolution did not help. When score and rules disagreed, we chose the rules.</aside>
+</section>
+
+<section class="slide" data-t="Lessons">
+<p class="kick">Lessons</p>
+<h2>What we would tell the next team.</h2>
+<div class="fill"></div>
+<div class="cols">
+<div class="box s"><b>Watch the data before tuning the model</b><p>Thirty-two thumbnails of one video were worth more than every backbone swap. The worst class pointed straight at the label problem.</p></div>
+<div class="box s"><b>Validate the way the test is built</b><p>Folds by student, window-level labels and one fixed threshold kept CV and leaderboard moving together.</p></div>
+<div class="box s"><b>Treat the rules as a design constraint</b><p>We traded 0.905 for 0.9037 and dropped our own annotations. A result you can defend beats one you must explain away.</p></div>
+</div>
+<div class="fill"></div>
+<p class="sm soft">Next: models that localize when a behavior starts, and lighter backbones for real-time proctoring.</p>
+<aside>Three lessons. Look at the data before tuning the model: our biggest gain came from thumbnails, not a bigger network. Validate the way the test is built. And treat the rules as a design constraint: every number we showed is one we can defend.</aside>
+</section>
+
+<section class="slide" data-t="Thank you">
+<div class="cam" data-v="around" data-still="31" data-hud="end"></div><div class="shade"></div>
+<p class="kick">Team 3 Calon Wapres</p>
+<div class="fill"></div>
+<h1>Thank you.</h1>
+<p class="lead" style="max-width:760px">Questions welcome. Notebooks and the timing analysis are ready to open.</p>
+<div class="fill"></div>
+<p class="mono sm soft">11 notebooks · 7 models · 1 timing rule · 0.55 → <span class="slab">0.9037</span></p>
+<aside>Thank you. In one line: the training labels described the wrong seconds, we fixed that with a rule derived only from train data, and built a rule-compliant ensemble of person-centric video models on top. Happy to take questions. Press B for backup slides.</aside>
+</section>
+
+<section class="slide" data-t="Backup: is the rule allowed?" data-backup>
+<p class="kick">Backup</p>
+<h2>Is the timing rule allowed?</h2>
+<div class="cols" style="--n:2">
+<div class="box"><b>Derived on train only</b><p>Pose motion, change points and held-out model errors, all from train videos (FAQ #11, #55, #71, #81). No test statistics.</p></div>
+<div class="box"><b>Labels unchanged</b><p>We decide which seconds a committee label describes; we never flip a label. This is label cleaning (FAQ #40, #57).</p></div>
+<div class="box"><b>Every video used</b><p>All 416 videos and all 8 behaviors train the model (FAQ #97). Only the 6.5–7.5 s band is not sampled.</p></div>
+<div class="box"><b>Matches how test is labeled</b><p>Test clips are labeled by the behavior visible in that second (FAQ #33, #41).</p></div>
+</div>
+<aside>If asked whether the timing rule is legitimate: derived from train only, never changes a label, uses every video and behavior, and matches the committee's statement that test clips are labeled by what is visible in that second.</aside>
+</section>
+
+<section class="slide" data-t="Backup: annotations" data-backup>
+<p class="kick">Backup</p>
+<h2>Why drop your own half-second annotations?</h2>
+<p class="lead">We labeled every half second of all 208 cheating videos by hand. They scored LB 0.84 per second, 0.79 as start times.</p>
+<div class="box"><b>The review tool showed model suggestions while we labeled.</b><p>FAQ #45 does not allow that, so the annotations are not used anywhere in the final pipeline. The timing rule needs no hand labels and scored higher.</p></div>
+<aside>If asked about the annotations: we made them, they helped, but the tool displayed model suggestions during labeling, which FAQ 45 rules out. So we removed them completely.</aside>
+</section>
+
+<section class="slide" data-t="Backup: models and rules" data-backup>
+<p class="kick">Backup</p>
+<h2>Models, weights and rule checks.</h2>
+<table>
+<thead><tr><th>Item</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>Pretrained weights</td><td class="soft">VideoMAE Kinetics-400 (MCG-NJU, CC-BY-NC allowed per #99.2), V-JEPA 2 ViT-L SSv2 (facebook), YOLO11-pose COCO</td></tr>
+<tr><td>Training</td><td class="soft">All classifiers fine-tuned on train only; no VLM (FAQ #26.3)</td></tr>
+<tr><td>Test inference</td><td class="soft">Each clip alone, all 30 frames as even and odd views (FAQ #66, #70, #80.1)</td></tr>
+<tr><td>Augmentation</td><td class="soft">Fixed brightness ×0.85–1.15 and contrast ±0.08, no test statistics (FAQ #103.4)</td></tr>
+<tr><td>Validation</td><td class="soft">5 folds grouped by student; CV 0.864, OOF F1 0.863 at threshold 0.45</td></tr>
+<tr><td>Compute</td><td class="soft">11 Kaggle notebooks across two team accounts for GPU quota</td></tr>
+</tbody>
+</table>
+<aside>Reference slide for detailed questions on weights, licences, inference and validation.</aside>
+</section>
+
+<section class="slide" data-t="Backup: glossary" data-backup>
+<p class="kick">Backup</p>
+<h2>Terms in this talk.</h2>
+<div class="cols" style="--n:2" id="gloss"></div>
+<aside>Glossary for non-specialist judges.</aside>
+</section>
+
+</div></div>
+
+<div id="notes"></div>
+<div id="ov"><h3>All slides · press O or Esc to close</h3><div id="ovg"></div></div>
+<div id="help">→ / Space: step · Shift+→: next slide · O: overview · N: notes · B: backup · F: fullscreen · M: calm motion</div>
+<div id="nav"><button id="prev" aria-label="Previous">‹</button><button id="next" aria-label="Next">›</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const IMG={peek:'peek.jpg',around:'around.jpg'};
+const NAME={peek:['Repeated peeking','c'],around:['Looking around','n']};
+const pos=i=>`${(i%8)/7*100}% ${Math.floor(i/8)/3*100}%`;
+const tc=i=>{const t=i/2;return `00:00:${String(Math.floor(t)).padStart(2,'0')}.${t%1?'5':'0'}`};
+const ruleOf=(v,i)=>{const t=i/2,[n,k]=NAME[v];return t+.5<=6.5?['n','WRITING · NORMAL']:t>=7.5?[k,n.toUpperCase()+(k=='c'?' · CHEAT':' · NORMAL')]:['a','AMBIGUOUS · NOT USED']};
+const calm=()=>document.body.classList.contains('calm');
+
+function setFrame(c,i){c._i=i;c.style.backgroundPosition=pos(i);const t=c.querySelector('.tcode');if(t)t.textContent=tc(i);
+ const d=c.querySelector('.det');if(d){const [k,l]=ruleOf(c.dataset.v,i);d.className='det '+k;d.firstChild.textContent='TRAINING LABEL: '+l}}
+$$('.cam').forEach(c=>{
+ c.style.backgroundImage=`url(${IMG[c.dataset.v]})`;
+ if(c.dataset.hud)c.insertAdjacentHTML('beforeend',`<div class="hud"><div class="corners"></div>
+ <div class="tl"><span class="rec"></span><span>REC</span><span>CAM ${c.dataset.v=='peek'?'01':'02'}</span></div>
+ <div class="tr"><span class="tcode">00:00:00.0</span></div>
+ <div class="bl">${c.dataset.hud=='end'?'END OF CLIP':'EXAM HALL · TRAIN VIDEO'}</div>
+ ${c.dataset.hud=='end'?'':'<div class="det"><span>LABEL</span></div>'}</div>`);
+ const r=c.dataset.play||(c.dataset.still||'0')+'-'+(c.dataset.still||'0');
+ const [a,b]=r.split('-').map(Number);c._a=a;c._b=b;setFrame(c,a);
+});
+const ticker=setInterval(()=>{if(calm())return;$$('.slide.on .cam[data-play]').forEach(c=>setFrame(c,c._i>=c._b?c._a:c._i+1))},500);
+
+const beh=[['Looking under the desk','c'],['Writing answers','n'],['Repeated peeking','c'],['Looking around','n'],['Using a smartwatch','c'],['Checking a smartwatch','n'],['Reading hidden notes','c'],['Thinking','n']];
+$('#flips').innerHTML=beh.map(([b,k])=>`<button class="flip ${k}"><b>${b}</b><span class="ans pill ${k}">${k=='c'?'Cheating':'Normal'}</span></button>`).join('');
+$$('.flip').forEach(f=>f.addEventListener('click',()=>{f.classList.add('open');$('#flipcount').textContent=$$('.flip.open').length+' of 8 revealed'}));
+
+function grow(root,now){root.querySelectorAll('.f').forEach(f=>{if(now){const tr=f.style.transition;f.style.transition='none';f.style.width=f.dataset.w;void f.offsetWidth;f.style.transition=tr}else{f.style.width='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.width=f.dataset.w}))}})}
+function count(el){const to=+el.dataset.count,from=+(el.dataset.from||0),dec=+(el.dataset.dec||0),fmt=v=>el.dataset.sep?Math.round(v).toLocaleString('en-US'):v.toFixed(dec);
+ if(calm()){el.textContent=fmt(to);return}const t0=performance.now(),D=1400;
+ const tick=now=>{const p=Math.min(1,(now-t0)/D),e=1-(1-p)**3;el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+function fx(root){root.querySelectorAll('[data-count]').forEach(e=>{if(!e.closest('.s')||e.closest('.s.v'))count(e)});grow(root,calm())}
+
+const bars=(rows,max,hi)=>rows.map(([n,v,lab],i)=>`<div class="bar${hi(n,i)?' hi':''}"><span class="lbl">${n}</span><div class="t"><div class="f" data-w="${v/max*100}%" style="transition-delay:${i*90}ms">${lab||v.toFixed(2)}</div></div></div>`).join('');
+const base=[['Looking under the desk',.692],['Thinking',.614],['Reading hidden notes',.599],['Repeated peeking',.593],['Using a smartwatch',.590],['Looking around',.530],['Checking a smartwatch',.520],['Writing answers',.442]];
+$('#basebars').innerHTML=bars(base,.8,n=>n=='Writing answers');
+$$('#basebars .t').forEach(t=>t.insertAdjacentHTML('beforeend','<div class="chance" style="left:62.5%"></div>'));
+const jr=[['DINOv2 whole frame',.57],['Pose LightGBM',.628,'0.63'],['VideoMAE, video labels',.68,'≈0.68'],['VideoMAE, relabeled',.828,'0.828  (+0.15)'],['+ pose features',.841,'0.841'],['V-JEPA 2, relabeled',.859,'0.859'],['Final blend',.864,'0.864']];
+$('#journey').innerHTML=bars(jr,1,n=>n=='VideoMAE, relabeled');
+const ths=[[.40,.858],[.45,.863],[.50,.866],[.55,.866]];
+const drawTh=now=>{const i=+$('#th').value;$('#thf1').textContent=ths[i][1].toFixed(3);$('#thlab').innerHTML='Threshold '+ths[i][0].toFixed(2)+(i==1?' <span class="slab">our pick</span>':'');
+ $('#thbars').innerHTML=bars(ths.map(([t,f])=>['Threshold '+t.toFixed(2),f,f.toFixed(3)]),1,(n,k)=>k==i);grow($('#thbars'),now)};
+$('#th').addEventListener('input',()=>drawTh(true));drawTh(true);
+
+const lad=[['0.55','Whole-frame baseline'],['0.883','Relabeled VideoMAE + pose'],['0.9007','+ one V-JEPA 2'],['0.9037','+ three V-JEPA 2, all 30 frames']];
+$('#ladder').innerHTML=lad.map(([v,t])=>`<div class="s"><p style="font-size:44px;font-weight:800">${v}</p><p class="sm soft">${t}</p></div>`).join('');
+const dr=[['Chaining neighbouring test clips','LB 0.705','Shares information across clips, banned by FAQ #28'],['Team-made per-second annotations','LB 0.84','Made with model suggestions on screen, not allowed by FAQ #45'],['Annotated behavior start times','LB 0.79','Same annotation issue, and weaker than the timing rule'],['Even-frames-only inference','LB 0.905','Skips half the frames, FAQ #66 and #70'],['Stacking, logit averaging','no gain','Plain probability averaging was as good and steadier'],['Head-yaw features, flips, 6 epochs, 320 px','no gain','Did not beat the baseline recipe in CV']];
+$('#dropped').innerHTML=dr.map(r=>`<tr class="s">${r.map((c,i)=>`<td${i?' class="soft"':''}>${c}</td>`).join('')}</tr>`).join('');
+const gl=[['F1-macro','Average of the F1 score for normal and for cheat, so both classes count equally.'],['OOF','Out-of-fold: predictions on students the model did not train on.'],['GroupKFold by student','Cross-validation where each fold holds out whole students.'],['VideoMAE','A video transformer pretrained by masking and rebuilding video patches.'],['V-JEPA 2','Meta’s video transformer pretrained to predict hidden parts in feature space.'],['YOLO11-pose','A fast detector that finds people and 17 body keypoints.']];
+$('#gloss').innerHTML=gl.map(([a,b])=>`<div class="box" style="padding:18px 26px"><b>${a}</b><p>${b}</p></div>`).join('');
+
+const X=t=>t/16*100;
+$('#boxplot').innerHTML=`<div style="position:absolute;top:0;bottom:0;left:${X(6.5)}%;width:${X(1)}%;background:rgba(255,255,255,.12)"></div>
+<div style="position:absolute;top:58px;height:4px;left:${X(6.62)}%;width:${X(11.49)-X(6.62)}%;background:var(--ink)"></div>
+<div style="position:absolute;top:40px;height:40px;left:${X(6.62)}%;border-left:4px solid var(--ink)"></div>
+<div style="position:absolute;top:40px;height:40px;left:${X(11.49)}%;border-left:4px solid var(--ink)"></div>
+<div style="position:absolute;top:30px;height:60px;left:${X(7.53)}%;width:${X(9.13)-X(7.53)}%;background:var(--y);border-radius:6px"></div>
+<div style="position:absolute;top:24px;height:72px;left:${X(8.07)}%;border-left:5px solid #101418"></div>
+<div style="position:absolute;top:96px;left:${X(8.07)}%;transform:translateX(-50%);font:700 18px var(--mono)">8.1 s</div>`;
+$('#bpticks').innerHTML=[0,2,4,6,8,10,12,14,16].map(t=>`<span style="left:${Math.min(97,Math.max(1.5,X(t)))}%">${t} s</span>`).join('');
+
+let vid='peek',playing=null;
+const scam=$('#scam');
+const drawScrub=()=>{const i=+$('#scrub').value,t=i/2;scam.dataset.v=vid;scam.style.backgroundImage=`url(${IMG[vid]})`;setFrame(scam,i);
+ $('#shead').style.left=`calc(${(t+.25)/16*100}% - 2px)`;
+ $('#tread').textContent=`${t.toFixed(1)} s – ${(t+.5).toFixed(1)} s`;
+ const [n,k]=NAME[vid],w=k=='c'?'cheat':'normal';
+ $('#tlabel').innerHTML=`Original label: <b>${n}</b> (${w}) for the whole video.<br>Our training label: `+(t+.5<=6.5?'<span class="pill n">Writing answers · normal</span>':t>=7.5?`<span class="pill ${k}">${n} · ${w}</span>`:'<b>not used</b> (ambiguous band)');
+ $('#strack').innerHTML=`<div style="width:40.6%;background:var(--normal)">Writing · normal</div><div class="hatch" style="width:6.3%"></div><div style="flex:1;background:${k=='c'?'var(--cheat)':'var(--normal)'}">${n} · ${w}</div>`};
+const stopPlay=()=>{clearInterval(playing);playing=null;$('#splay').textContent='▶ Play'};
+$('#splay').addEventListener('click',()=>{if(playing)return stopPlay();const s=$('#scrub');if(+s.value>=31)s.value=0;$('#splay').textContent='❚❚ Pause';
+ playing=setInterval(()=>{if(+s.value>=31)return stopPlay();s.value=+s.value+1;drawScrub()},500)});
+$('#scrub').addEventListener('input',()=>{stopPlay();drawScrub()});
+$$('[data-vid]').forEach(b=>b.addEventListener('click',()=>{vid=b.dataset.vid;$$('[data-vid]').forEach(x=>x.classList.toggle('on',x==b));drawScrub()}));
+drawScrub();
+
+$('#frames').innerHTML=Array.from({length:30},(_,i)=>`<div></div>`).join('');
+const fv=m=>{$$('#frames div').forEach((d,k)=>{const ev=k%2==0;d.className=(m=='b'||(m=='e')==ev)?(ev?'e':'o'):'';
+ if(d.className&&!calm())setTimeout(()=>{d.classList.add('pulse');setTimeout(()=>d.classList.remove('pulse'),220)},k*30)});
+ $$('[data-fv]').forEach(b=>b.classList.toggle('on',b.dataset.fv==m))};
+$$('[data-fv]').forEach(b=>b.addEventListener('click',()=>fv(b.dataset.fv)));fv('b');
+
+const slides=$$('.slide'),firstBackup=slides.findIndex(s=>s.hasAttribute('data-backup'));
+slides.forEach((s,i)=>s.insertAdjacentHTML('beforeend',`<div class="foot"><span>DATA SLAYER 4.0 · TEAM 3 CALON WAPRES</span><span>${s.hasAttribute('data-backup')?'BACKUP '+(i-firstBackup+1):String(i+1).padStart(2,'0')+' / '+firstBackup}</span></div>`));
+let cur=-1,st=0;
+const steps=()=>[...slides[cur].querySelectorAll('.s')];
+const reveal=e=>{e.classList.add('v');if(e.matches('[data-count]'))count(e);e.querySelectorAll('[data-count]').forEach(count)};
+const show=(i,atEnd)=>{i=Math.max(0,Math.min(slides.length-1,i));if(playing)stopPlay();
+ cur=i;slides.forEach((s,k)=>s.classList.toggle('on',k==cur));
+ const ss=steps();st=atEnd?ss.length:0;ss.forEach((e,k)=>e.classList.toggle('v',k<st));
+ const a=slides[cur].querySelector('aside');$('#notes').textContent=a?a.textContent:'';
+ $('#bar').style.width=(cur+1)/slides.length*100+'%';
+ fx(slides[cur]);
+ if(location.hash!=='#'+(cur+1))history.replaceState(null,'','#'+(cur+1));renderOv()};
+const step=d=>{const ss=steps();if(d>0){if(st<ss.length){reveal(ss[st]);st++}else show(cur+1)}else{if(st>0){st--;ss[st].classList.remove('v')}else show(cur-1,true)}};
+$$('[data-vote]').forEach(b=>b.addEventListener('click',()=>{$$('[data-vote]').forEach(x=>x.classList.toggle('on',x==b));if(st==0)step(1)}));
+const renderOv=()=>{$('#ovg').innerHTML=slides.map((s,i)=>`<button data-go="${i}" class="${i==cur?'cur':''}"><b>${s.hasAttribute('data-backup')?'BACKUP':String(i+1).padStart(2,'0')}</b>${s.dataset.t}</button>`).join('')};
+$('#ovg').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){show(+b.dataset.go);$('#ov').classList.remove('on')}});
+$('#prev').addEventListener('click',()=>step(-1));$('#next').addEventListener('click',()=>step(1));
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName=='INPUT'&&(e.key=='ArrowLeft'||e.key=='ArrowRight'))return;
+ const k=e.key;
+ if(k=='ArrowRight'&&e.shiftKey){show(cur+1);e.preventDefault();return}
+ if(k=='ArrowLeft'&&e.shiftKey){show(cur-1);e.preventDefault();return}
+ if(['ArrowRight','ArrowDown',' ','PageDown'].includes(k)){step(1);e.preventDefault()}
+ else if(['ArrowLeft','ArrowUp','PageUp'].includes(k)){step(-1);e.preventDefault()}
+ else if(k=='Home')show(0);else if(k=='End')show(firstBackup-1);
+ else if(k=='o'||k=='O'||(k=='Escape'&&$('#ov').classList.contains('on'))){$('#ov').classList.toggle('on');$('#help').classList.toggle('gone',!$('#ov').classList.contains('on'))}
+ else if(k=='n'||k=='N')$('#notes').classList.toggle('on');
+ else if(k=='b'||k=='B')show(cur>=firstBackup?0:firstBackup);
+ else if(k=='m'||k=='M')document.body.classList.toggle('calm');
+ else if(k=='f'||k=='F'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(_){}}
+});
+let tx=null;
+document.addEventListener('touchstart',e=>{tx=e.target.closest('input,button')?null:e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)step(dx<0?1:-1);tx=null});
+const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);$('#stage').style.transform=`translate(-50%,-50%) scale(${s})`};
+const ro=new ResizeObserver(fit);ro.observe(document.body);fit();
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.classList.add('calm');
+addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1));if(n>=1&&n<=slides.length&&n-1!==cur)show(n-1)});
+show(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+setTimeout(()=>$('#help').classList.add('gone'),7000);
+}
+</script>
+</body>
+</html>
